@@ -52,7 +52,7 @@ Options:
 **Q311. Is hair direction an answer or card-only?** - Status: OPEN
 What it is about: her hair is thrown outward in masses; direction (out, down, curling, the tips' way) can be measured (structure tensor — not explained yet) and can either be an answer with states or only drawn on the card.
 What is known: the words cannot hold a spread today; direction in words would be the only way the first pass could follow it.
-Why it matters: it decides whether the paint gets direction before the mask work is finished.
+Why it matters: it decides whether the paint gets direction before the mask work is finished. Since the research of 2026-12-22 the weight of it depends on Q314: if a reference picture or a lineart carries the shape, per-mass words only support it, and if words stay the only carrier these answers are the only direction the paint gets.
 Options:
 1. Direction is a measured answer, per mass, carried and said in the words.
 2. Direction is card-only, read by the eye.
