@@ -91,16 +91,20 @@ NODE_MODE_IGNORE = "ignore presets"
 # Appended AFTER mode/preset/state, because saved workflows store values by
 # position and inserting among them would misread every older workflow.
 # --------------------------------------------------------------------------- #
+# 4c and 4d swapped 2026-11-03 (user, Q76 = 1): Face Generator is 4c, Base Character 4d, so the
+# letters read left to right on the canvas. The dict ORDER is kept (Base Character first), so the
+# values a workflow stores by position still land on the same Portrait Master node; files saved
+# with the old names are translated when they open (portrait_control.js restoreByName).
 STEP_OF = {
-    "PortraitMasterBaseCharacter": "n4c",
-    "PortraitMasterFaceGenerator": "n4d",
+    "PortraitMasterBaseCharacter": "n4d",
+    "PortraitMasterFaceGenerator": "n4c",
     "PortraitMasterSkinDetails":   "n4e",
     "PortraitMasterStylePose":     "n4f",
     "PortraitMasterMakeup":        "n4g",
     "PortraitMasterPromptStyler":  "n4h",
 }
 NODE_MODES = [NODE_MODE_PRESET, NODE_MODE_PRESET_UNLOCKED, NODE_MODE_IGNORE]
-PAIR_CHOICES = ["4c Base Character", "4d Face Generator"]
+PAIR_CHOICES = ["4c Face Generator", "4d Base Character"]
 STYLER_CHOICES = ["off", "on"]
 
 
@@ -116,7 +120,7 @@ def _dropdown_inputs():
     for cls, step in STEP_OF.items():
         out["%s_mode" % step] = (NODE_MODES, {"default": NODE_MODE_PRESET})
         out["%s_preset" % step] = (_node_preset_names(cls), {"default": NO_PRESET})
-    out["active_of_pair"] = (PAIR_CHOICES, {"default": "4c Base Character"})
+    out["active_of_pair"] = (PAIR_CHOICES, {"default": "4d Base Character"})
     out["prompt_styler_switch"] = (STYLER_CHOICES, {"default": "off"})
     return out
 
@@ -312,7 +316,7 @@ def _apply(json_data):
             chosen.append("%s=%s" % (_step, _pn))
     _pair = cin.get("active_of_pair")
     if _pair:
-        sw["start"] = "base" if _pair.startswith("4c") else "facegen"
+        sw["start"] = "base" if "Base Character" in _pair else "facegen"
         chosen.append("pair=%s" % sw["start"])
     _styler = cin.get("prompt_styler_switch")
     if _styler:
@@ -550,6 +554,19 @@ if _HAS_SERVER and PromptServer.instance is not None:
             json.dump(descs, fh, indent=2, ensure_ascii=False)
         os.replace(tmp, _builtin_desc_path())
         return web.json_response({"ok": True, "name": name, "description": descs[key]})
+
+    @routes.post("/freedom/pm/preview")
+    async def _pm_preview(request):
+        """STEP 7h: exactly the Portrait Master words the next Run would send (pm_preview.py)."""
+        from . import pm_preview
+        body = await request.json()
+        prompt = body.get("prompt") if isinstance(body, dict) else None
+        if not isinstance(prompt, dict):
+            return web.json_response({"ok": False, "error": "no job sent"})
+        try:
+            return web.json_response(pm_preview.preview(prompt, _apply))
+        except Exception as e:
+            return web.json_response({"ok": False, "error": str(e)})
 
     @routes.get("/freedom/pm/defaults")
     async def _defaults(request):

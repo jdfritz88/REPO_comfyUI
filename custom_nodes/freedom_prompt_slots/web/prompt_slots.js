@@ -72,21 +72,138 @@ const PHRASE_NODE = "FreedomPhraseSlots";
 const PARTS_NODE = "FreedomPromptParts";
 // STEP 7 split (user, 2026-09-30): each prompt box is its own node, and the
 // FINAL COMBINED PROMPT is a read-only node filled by green buttons.
-const SCENE_NODE = "FreedomScenePrompt";
+const SCENE_NODE = "FreedomScenePrompt";          // STEP 7f Camera, framing, lighting, scene ("Scene Prompt" until 2026-11-09)
+const ACTIONS_NODE = "FreedomActionsPrompt";      // STEP 7g Actions and poses (user, 2026-11-09: "clone 7f")
 const PHYSICAL_NODE = "FreedomPhysicalPrompt";
 const FINAL_NODE = "FreedomFinalPrompt";
+const NEGATIVE_NODE = "FreedomNegativePrompt";   // STEP 7j Don't-want Prompt (was STEP 8b, user 2026-10-03; 7h until 2026-10-30, 7i until 2026-11-09)
+const NEG_SIGNAL_NODE = "FreedomCheckpointNegativeSignal";   // STEP 7i Negative Summary Signal (user, 2026-10-30; 7h until 2026-11-09)
 const PM_MARKER = "[Portrait Master's words - written at Run]";   // same as nodes.py
+// Renamed 2026-11-09 (user, item 14: "7f becomes STEP 7f - Camera, framing, lighting, scene"); its actions and
+// poses moved to their own box, 7g (items 13 and 15). The kind stays "scene", so its saved prompts stay where they are.
 const SCENE_SPEC = { kind: "scene", slot: "scene_slot", name: "scene_name",
   saved: "scene_saved", box: "scene",
-  title: "SCENE - pose, action, scene, camera, light, style",
-  boxLabel: "the scene box", finalKey: "scene", phrase: false, shelfTitle: "Scene Shelf - pose, action, scene, camera, light, style",
-  boxTitle: "Scene Prompt", boxGapPx: 36 };   // two line spaces above the typing field (user, 2026-09-30)
+  title: "CAMERA, FRAMING, LIGHTING, SCENE - the kind of shot, the camera angle, the framing, the light, the place",
+  boxLabel: "the camera, framing, lighting, scene box", finalKey: "scene", phrase: false,
+  shelfTitle: "Camera, framing, lighting, scene Shelf - the shot, the angle, the framing, the light, the place",
+  boxTitle: "Camera, framing, lighting, scene", boxGapPx: 36 };   // two line spaces above the typing field (user, 2026-09-30)
+// STEP 7g Actions and poses (user, 2026-11-09): a clone of 7f with its own shelf (Q140 = 2, its list started as a
+// copy of the Scene prompts saved that day) and its own spot in the FINAL COMBINED PROMPT.
+const ACTIONS_SPEC = { kind: "actions", slot: "actions_slot", name: "actions_name",
+  saved: "actions_saved", box: "actions",
+  title: "ACTIONS AND POSES - what the people are doing: the pose, the position, the gestures, the movement",
+  boxLabel: "the actions and poses box", finalKey: "actions", phrase: false, split: true,
+  shelfTitle: "Actions and poses Shelf - the pose, the position, the gestures, the movement",
+  boxTitle: "Actions and poses", boxGapPx: 36 };
 const PHYSICAL_SPEC = { kind: "physical", slot: "physical_slot", name: "physical_name",
   saved: "physical_saved", box: "physical",
   title: "PHYSICAL DESCRIPTION - how she looks (body, face, hair, skin, clothing)",
   boxLabel: "the physical box", finalKey: "physical", phrase: false,
   shelfTitle: "Physical Shelf - how she looks (body, face, hair, skin, clothing)",
   boxTitle: "Physical Description Prompt", boxGapPx: 36 };   // same as Scene (user, 2026-09-30)
+// STEP 7f (user, 2026-10-03): "the same button package and style as 7e", and (answer 4) "the same
+// button package as 7d and 7e" - so it has the green button too: it puts the box's text into the
+// final box 7g as its own DON'T WANT section, and Run sends that section as the don't-want prompt.
+const NEGATIVE_SPEC = { kind: "negative", slot: "negative_slot", name: "negative_name",
+  saved: "negative_saved", box: "negative",
+  title: "DON'T WANT - what the picture must not have",
+  boxLabel: "the don't-want box", finalKey: "negative", split: true, phrase: false,
+  shelfTitle: "Don't-want Shelf - what the picture must not have",
+  boxTitle: "Don't-want Prompt", boxGapPx: 36 };
+SCENE_SPEC.split = true;
+PHYSICAL_SPEC.split = true;
+// Each STEP 7 shelf (7f, 7g, 7i) shows only the presets of the family of the model picked in STEP 1c
+// (user, 2026-11-07, Q118 = 3; replaces "every preset shows for every model", 2026-10-03). The Physical
+// shelf also shows only the presets of the face mode picked in STEP 2a (user, 2026-10-03).
+PHYSICAL_SPEC.filterFace = true;
+
+// --------------------------------------------------------------------------- //
+// Preset names in STEP 7 (user, 2026-11-07, Q118 = 3, Q120 = 2; was [rf or tf]_[model]_ since 2026-10-03):
+//   [rf or tf]_[family]_family_[the name you type]      e.g. rf_Illustrious_family_doggystyle
+//   rf_ = random face, tf_ = trained face - taken from what is picked in STEP 2a (the same
+//   switch the STEP 11 presets use). The family is the one of the model in STEP 1c: plainSDXL,
+//   Pony or Illustrious (NoobAI models count as Illustrious), from the LoRA check's look-up.
+// A preset without a family in its name keeps it until you press Save (overwrite) on it;
+// then a box asks you to pick random/trained face and the family, and it gets the new name.
+// --------------------------------------------------------------------------- //
+const FACE_STYLE = /^(rf|tf)_/;
+const FAMILY_STYLE = /^(rf|tf)_(plainSDXL|Pony|Illustrious|Qwen)_family_/;
+const NEW_STYLE = FAMILY_STYLE;
+const FAMILY_WORD = { sdxl: "plainSDXL", pony: "Pony", illustrious: "Illustrious", qwen: "Qwen" };
+const FAMILY_WORDS = ["plainSDXL", "Pony", "Illustrious", "Qwen"];
+function faceSwitchPrefix() {
+  const src = (app.graph?._nodes || []).find((n) => n.comfyClass === "FreedomFaceSource" && n.mode !== 4 && n.mode !== 2);
+  const mode = String((src?.widgets || []).find((w) => w.name === "mode")?.value || "");
+  return mode === "trained_face" ? "tf_" : mode === "random_face" ? "rf_" : "";
+}
+const shortModel = (v) => String(v || "").replace(/\.safetensors$/i, "").split(/[\\/]/).pop();
+function stepOneModelFull() {
+  const loaders = (app.graph?._nodes || []).filter((n) => n.comfyClass === "CheckpointLoaderSimple" && n.mode !== 4 && n.mode !== 2);
+  if (loaders.length !== 1) return "";
+  return String((loaders[0].widgets || []).find((w) => w.name === "ckpt_name")?.value || "");
+}
+// The family of the model in STEP 1c, asked from the LoRA check (/freedom/lorastack/list, the same
+// look-up the LoRA bank uses). "" while it is not known (checking, failed, another family).
+// Asked again every 1.5 seconds while it is not known, and whenever the model changes.
+const familyState = { model: null, word: "", code: "", asking: false };
+async function askFamily() {
+  const m = stepOneModelFull();
+  if (familyState.asking) return;
+  if (m === familyState.model && familyState.word) return;
+  familyState.asking = true;
+  try {
+    let code = "";
+    if (m) {
+      const d = await getJson("/freedom/lorastack/list?checkpoint=" + encodeURIComponent(m));
+      code = String(d?.family || "");
+    }
+    familyState.model = m; familyState.code = code; familyState.word = FAMILY_WORD[code] || "";
+  } catch (e) { familyState.model = m; familyState.code = "error"; familyState.word = ""; }
+  finally { familyState.asking = false; }
+}
+setInterval(askFamily, 1500);
+function familyWord() { return familyState.model === stepOneModelFull() ? familyState.word : ""; }
+function familyLabelNow() {
+  const c = familyState.code;
+  if (!stepOneModelFull()) return "no model is picked in STEP 1c";
+  if (familyState.model !== stepOneModelFull() || c === "" || c === "checking") return "the family of the model in STEP 1c is still being looked up";
+  if (c === "failed") return "the family look-up for the model in STEP 1c failed (it is tried again at the next check)";
+  if (c === "error") return "ComfyUI did not answer the family look-up for the model in STEP 1c";
+  return "the model in STEP 1c is not plainSDXL, Pony or Illustrious";
+}
+function presetFamily(entry) {
+  const m = String(entry?.name || "").match(FAMILY_STYLE);
+  return m ? m[2] : "";
+}
+function stepOneModelShort() {
+  const loaders = (app.graph?._nodes || []).filter((n) => n.comfyClass === "CheckpointLoaderSimple" && n.mode !== 4 && n.mode !== 2);
+  if (loaders.length !== 1) return "";
+  return shortModel((loaders[0].widgets || []).find((w) => w.name === "ckpt_name")?.value);
+}
+// Which face mode a preset belongs to: its rf_ / tf_ name, or - for one saved before the naming
+// rule - the user's rule for the physical presets (2026-10-03): her trained trigger word in the
+// text makes it trained face, otherwise random face.
+let trainedTriggers = [];
+async function loadTriggers() {
+  try {
+    const d = await getJson("/freedom/faceshelf/list");
+    trainedTriggers = [...new Set((d.cards || []).map((c) => String(c.trigger || "").trim().toLowerCase()).filter(Boolean))];
+  } catch (e) { /* no face shelf answer: old presets count as random face */ }
+}
+function presetFace(entry) {
+  const n = String(entry?.name || "");
+  if (FACE_STYLE.test(n)) return n.slice(0, 3);
+  const t = String(entry?.text || "").toLowerCase();
+  return trainedTriggers.some((w) => t.includes(w)) ? "tf_" : "rf_";
+}
+function buildPresetName(prefix, family, typed) {
+  let name = String(typed || "").trim();
+  if (FACE_STYLE.test(name)) name = name.slice(3);              // a prefix typed by hand is not doubled
+  for (const f of FAMILY_WORDS) {                               // nor a family typed by hand
+    if (name.toLowerCase().startsWith(f.toLowerCase() + "_family_")) { name = name.slice(f.length + 8); break; }
+  }
+  return name ? prefix + family + "_family_" + name : "";
+}
 
 // STEP 7 in two boxes: each box has its own shelf (see nodes.py).
 const PART_SPECS = [
@@ -233,7 +350,7 @@ function rememberSelections(textarea, label) {
 // --------------------------------------------------------------------------- //
 // the two shelves, held in memory so the dial feels instant
 // --------------------------------------------------------------------------- //
-const shelf = { prompts: [], phrases: [], parts: { physical: [], scene: [] } };
+const shelf = { prompts: [], phrases: [], parts: { physical: [], scene: [], actions: [] } };
 const panels = [];                       // every panel refreshes when anything changes
 
 async function reloadPrompts() {
@@ -247,9 +364,10 @@ async function reloadPhrases() {
 }
 
 async function reloadParts() {
-  for (const spec of PART_SPECS) {
-    try { shelf.parts[spec.kind] = (await getJson(`/freedom/partslots/${spec.kind}/list`)).items || []; }
-    catch (e) { shelf.parts[spec.kind] = []; }
+  // physical + scene (PART_SPECS) and, since 2026-10-03, the STEP 7f don't-want shelf
+  for (const kind of [...PART_SPECS.map((s) => s.kind), ACTIONS_SPEC.kind, NEGATIVE_SPEC.kind]) {
+    try { shelf.parts[kind] = (await getJson(`/freedom/partslots/${kind}/list`)).items || []; }
+    catch (e) { shelf.parts[kind] = []; }
   }
 }
 
@@ -337,9 +455,17 @@ const CSS = `
   border:1px solid #555;border-radius:3px;font:13px sans-serif;padding:4px;resize:none}
 `;
 
+const ORDER_CSS = `
+.ford-all{display:flex;align-items:center;gap:8px;margin:0;padding:6px 8px;background:#1d2a33;border:1px solid #4a86c8;
+  border-bottom:none;border-radius:6px 6px 0 0;color:#ddd;font:13px/1.35 sans-serif;cursor:pointer}
+.ford-all .ford-tick{width:18px;height:18px;margin:0;flex:none;cursor:pointer}
+.ford-head{display:flex;flex-direction:column;gap:0;margin:0;padding:0}
+.ford-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0}
+.ford-btn{width:100%;text-align:left}
+`;
 function installCss() {
   if (document.getElementById("fpsl-css")) return;
-  document.head.append(el("style", { id: "fpsl-css", textContent: CSS }));
+  document.head.append(el("style", { id: "fpsl-css", textContent: CSS + ORDER_CSS }));
 }
 
 // --------------------------------------------------------------------------- //
@@ -678,7 +804,15 @@ function buildPartsSection(node, spec) {
   const askText = el("div", { className: "fpsl-ask-text" });
   const btnYes = el("button", { className: "fpsl-btn warn", textContent: "Confirm" });
   const btnNo = el("button", { className: "fpsl-btn", textContent: "Cancel" });
-  ask.append(askText, el("div", { className: "fpsl-row" }, [btnYes, btnNo]));
+  // Save (overwrite) on a preset from before the naming rule asks for these two (user, 2026-10-03).
+  const pickFace = el("select", { className: "fpsl-btn" });
+  pickFace.append(el("option", { value: "", textContent: "pick random or trained face..." }),
+    el("option", { value: "rf_", textContent: "rf_  random face" }),
+    el("option", { value: "tf_", textContent: "tf_  trained face" }));
+  const pickModel = el("select", { className: "fpsl-btn" });
+  const picks = el("div", { className: "fpsl-row" }, [pickFace, pickModel]);
+  picks.style.display = "none";
+  ask.append(askText, picks, el("div", { className: "fpsl-row" }, [btnYes, btnNo]));
   ask.style.display = "none";
 
   root.append(...(spec.shelfTitle ? [] : [head]), where,
@@ -696,7 +830,7 @@ function buildPartsSection(node, spec) {
   };
 
   let pending = null;                        // what Confirm will do, and when the box opened
-  const closeAsk = () => { pending = null; ask.style.display = "none"; };
+  const closeAsk = () => { pending = null; ask.style.display = "none"; picks.style.display = "none"; };
   const openAsk = (message, act) => {
     askText.textContent = message;
     ask.style.display = "";
@@ -710,7 +844,18 @@ function buildPartsSection(node, spec) {
     await act();
   };
   btnNo.onclick = () => { closeAsk(); say("cancelled - nothing was changed"); };
-  const items = () => shelf.parts[spec.kind] || [];
+  // The dial walks items(): the whole shelf, or (Physical) only the face mode picked in STEP 2a.
+  // The server counts slots on the whole shelf, so every call sends abs(slot).
+  const all = () => shelf.parts[spec.kind] || [];
+  const faceNow = () => (spec.filterFace ? faceSwitchPrefix() : "");
+  const items = () => {
+    const fam = familyWord();
+    if (!fam) return [];                     // family not known: nothing from another family can slip in
+    const f = faceNow();
+    return all().filter((e) => presetFamily(e) === fam && (!f || presetFace(e) === f));
+  };
+  const abs = (viewSlot) => all().indexOf(items()[viewSlot - 1]) + 1;
+  const viewOf = (absSlot) => items().indexOf(all()[absSlot - 1]) + 1;
   const slotNow = () => Math.max(1, parseInt(widgetValue(node, spec.slot), 10) || 1);
   const boxText = () => {
     const w = widget(node, spec.box);
@@ -733,11 +878,14 @@ function buildPartsSection(node, spec) {
     setWidget(node, spec.saved, entry ? entry.text : "");
     // Scene and Physical: no "slot 1 of 2 saved" line (user, 2026-09-30); the
     // empty-slot and nothing-saved messages stay.
-    where.textContent = entry
-      ? (spec.finalKey ? "" : `slot ${slot} of ${items().length} saved`)
+    node.__fpslCounts = { ...(node.__fpslCounts || {}), [spec.slot]: items().length };   // "of N" beside the slot
+    where.textContent = !familyWord()
+      ? `No saved prompts are shown: ${familyLabelNow()}. Saved prompts are kept by family, so the shelf waits until the family is known.`
+      : entry
+      ? (spec.split ? "" : `slot ${slot} of ${items().length} saved`)
       : (items().length
-        ? `slot ${slot} is empty - ${items().length} saved, dial down to see them`
-        : "nothing saved yet - type in the box below, a name above, then Save as");
+        ? `slot ${slot} is empty - ${items().length} saved for the ${familyWord()} family, dial down to see them`
+        : `nothing saved yet for the ${familyWord()} family - type in the box below, a name above, then Save as`);
     where.style.display = where.textContent ? "" : "none";     // no empty gap
     // never switched off - on an empty slot a click makes the dial blink (user, 2026-09-30)
     btnLoad.disabled = false;
@@ -810,32 +958,93 @@ function buildPartsSection(node, spec) {
     const text = boxText();
     if (text === null) { say(`could not find ${spec.boxLabel}`, true); return; }
     const slot = slotNow();
-    await once(async () => {
-      const r = await post("save", { slot, name: widgetValue(node, spec.name), text });
+    const oldName = items()[slot - 1].name;
+    const write = (name) => once(async () => {
+      if (items()[slot - 1]?.name !== oldName) {      // the shelf changed meanwhile
+        say("the shelf changed before Confirm - nothing was saved", true); return;
+      }
+      const r = await post("save", { slot: abs(slot), name, text });
       if (!r.ok) { say(r.error || "save failed", true); return; }
       refreshAll();
-      say(`slot ${slot} written over with what is in ${spec.boxLabel}`);
+      say(name === oldName ? `slot ${slot} written over with what is in ${spec.boxLabel}`
+                           : `slot ${slot} written over and renamed "${oldName}" -> "${name}"`);
     });
+    if (NEW_STYLE.test(oldName)) { await write(oldName); return; }
+    // A preset without a family in its name: pick random/trained face and the family first.
+    pickFace.value = "";
+    pickModel.innerHTML = "";
+    pickModel.append(el("option", { value: "", textContent: "pick the family..." }),
+      ...FAMILY_WORDS.map((m) => el("option", { value: m, textContent: m })));
+    openAsk(`"${oldName}" has no family in its name. Pick random or trained face and the family, ` +
+            "then Confirm: it is written over with the box's text and renamed " +
+            "[rf or tf]_[family]_family_" + oldName + ".", async () => {
+      if (!pickFace.value || !pickModel.value) {
+        say("pick both - random/trained face and the family - then press Save (overwrite) again. Nothing was saved.", true);
+        return;
+      }
+      await write(buildPresetName(pickFace.value, pickModel.value, oldName));
+    });
+    picks.style.display = "";
   };
 
+  // Save as on a slot that holds a saved one (user, 2026-10-04): the dial first moves to the
+  // next free slot and the name box is emptied, so the new one gets a fresh name. Cancel puts
+  // the dial back where it was. saveAsFrom is that slot, or null when the dial was not moved.
+  let saveAsFrom = null;
   const saveAser = makeRenamer({
     button: btnSaveAs, say, armedLabel: "Save as new", allowEmpty: true, requireChange: false,
     field: () => nativeField(node, spec.name),
     current: () => items()[slotNow() - 1]?.name || "",
-    apply: async (newName) => {
+    onCancel: () => {
+      if (saveAsFrom === null) return;
+      const back = saveAsFrom;
+      saveAsFrom = null;
+      setWidget(node, spec.slot, back);
+      refresh();
+      say(`Save as cancelled - nothing was saved, and the dial is back on slot ${back}`);
+    },
+    apply: async (typed) => {
+      saveAsFrom = null;                     // confirmed: the dial stays on the free slot
       const text = boxText();
       if (text === null) { say(`could not find ${spec.boxLabel}`, true); return; }
+      const prefix = faceSwitchPrefix();
+      if (!prefix) {
+        say("STEP 2a is off - pick random face (rf_) or trained face (tf_) there first. Nothing was saved.", true);
+        refresh(); return;
+      }
+      const family = familyWord();
+      if (!family) { say(`${familyLabelNow()} - saved prompts are kept by family, so nothing was saved.`, true); refresh(); return; }
+      const newName = buildPresetName(prefix, family, typed);
+      if (!newName) { say("type a name first", true); refresh(); return; }
       await once(async () => {
         setWidget(node, spec.name, newName);
         const r = await post("saveas", { name: newName, text });
         if (!r.ok) { say(r.error || "save failed", true); refresh(); return; }
-        setWidget(node, spec.slot, r.slot);
+        const shown = viewOf(r.slot) || r.slot;   // the slot the dial shows, not the whole shelf's count
+        setWidget(node, spec.slot, shown);
         refreshAll();
-        say(`saved as "${newName}" in slot ${r.slot}`);
+        say(`saved as "${newName}" in slot ${shown}`);
       });
     },
   });
-  btnSaveAs.onclick = () => { disarm(saveAser); saveAser.click(); };
+  btnSaveAs.onclick = () => {
+    disarm(saveAser);
+    if (saveAser.isArmed()) { saveAser.click(); return; }    // already waiting: just back to the name box
+    saveAsFrom = null;
+    if (!hasEntry()) { saveAser.click(); return; }           // a free slot: a name typed there is kept
+    if (all().length >= 99) { say("the shelf is full at 99 - delete one first. Nothing was saved.", true); return; }
+    const from = slotNow();
+    const oldName = items()[from - 1].name;
+    const fresh = items().length + 1;
+    setWidget(node, spec.slot, fresh);       // quiet: the dial's own watcher does not call this off
+    refresh();                               // empties the name box and the saved window
+    const f = nativeField(node, spec.name);
+    if (f && f.value) { f.value = ""; f.dispatchEvent(new Event("input", { bubbles: true })); }
+    saveAsFrom = from;
+    saveAser.click();
+    say(`slot ${from} holds "${oldName}", so Save as moved to slot ${fresh}, which is free. ` +
+        "Type a name for the new one, then press Confirm (or Enter). Cancel or Esc goes back.");
+  };
 
   btnNew.onclick = () => {
     disarm();
@@ -866,7 +1075,7 @@ function buildPartsSection(node, spec) {
         if (items()[slot - 1]?.name !== name) {        // the shelf changed meanwhile
           say("the shelf changed before Confirm - nothing was deleted", true); return;
         }
-        const r = await post("delete", { slot });
+        const r = await post("delete", { slot: abs(slot) });
         if (!r.ok) { say(r.error || "could not delete that one", true); return; }
         setWidget(node, spec.slot, Math.min(slot, Math.max(1, items().length)));
         refreshAll();
@@ -885,7 +1094,7 @@ function buildPartsSection(node, spec) {
       const slot = slotNow();
       await once(async () => {
         setWidget(node, spec.name, newName);
-        const r = await post("rename", { slot, name: newName });
+        const r = await post("rename", { slot: abs(slot), name: newName });
         if (!r.ok) { say(r.error || "rename failed", true); refresh(); return; }
         refreshAll();
         say(`renamed "${r.old}" to "${items()[slot - 1].name}" - its text is unchanged`);
@@ -904,7 +1113,7 @@ function buildPartsSection(node, spec) {
 
   // Add the buttons, then move them to sit right under this section's window.
   const domName = `freedom_parts_${spec.kind}_buttons`;
-  if (spec.finalKey) makeAdjustable(node, domName, root);
+  if (spec.split) makeAdjustable(node, domName, root);
   node.addDOMWidget(domName, "div", root, { serialize: false, hideOnZoom: false });
   const ws = node.widgets || [];
   const from = ws.findIndex((w) => w.name === domName);
@@ -914,14 +1123,44 @@ function buildPartsSection(node, spec) {
     ws.splice(ws.findIndex((w) => w.name === spec.saved) + 1, 0, moved);
   }
 
-  if (spec.finalKey) {
-    // Split boxes (Scene, Physical): ComfyUI's own two text fields are hidden and
+  {
+    // STEP 1c's model changed to another family (or its family became known): back to slot 1 (user, 2026-11-07)
+    let lastFam = familyWord();
+    setInterval(() => {
+      const fam = familyWord();
+      if (fam === lastFam) return;
+      lastFam = fam;
+      disarm();
+      setWidget(node, spec.slot, 1);
+      refresh();
+      say(fam ? `STEP 1c's model is in the ${fam} family - showing the ${fam} family's saved prompts`
+              : `No saved prompts are shown: ${familyLabelNow()}.`);
+    }, 1000);
+  }
+
+  if (spec.filterFace) {
+    let lastFace = faceNow();
+    setInterval(() => {
+      const f = faceNow();
+      if (f === lastFace) return;
+      lastFace = f;
+      disarm();
+      setWidget(node, spec.slot, 1);
+      refresh();
+      say(f ? `STEP 2a changed - showing the ${f === "tf_" ? "trained-face (tf_)" : "random-face (rf_)"} looks`
+            : "STEP 2a is off - showing every look");
+    }, 1000);
+  }
+
+  if (spec.split) {
+    // Split boxes (Scene, Physical, Don't-want): ComfyUI's own two text fields are hidden and
     // drawn by us instead, each in its own adjustable field (user, 2026-09-30).
     // Their values stay in the real widgets, so saving and the server are unchanged.
     ownTextField(node, spec.saved, `freedom_parts_${spec.kind}_window`, true,
       `Read-only. Press Load to edit this in ${spec.boxLabel}.`, "the saved one you are dialled to");
     ownTextField(node, spec.box, `freedom_parts_${spec.kind}_box`, false,
-      spec.boxTitle || spec.title, `type here, then press the green button`, spec.boxGapPx);
+      spec.boxTitle || spec.title,
+      spec.finalKey ? `type here, then press the green button` : `type here - this text is sent at Run`, spec.boxGapPx);
   } else {
     whenTextarea(widget(node, spec.saved), (ta) => {
       ta.readOnly = true;
@@ -1243,7 +1482,7 @@ function askBox(button) {
   return { open, close, isOpen: () => !!job };
 }
 function makeRenamer({ button, field, current, apply, say, armedLabel = "Save new name",
-                       allowEmpty = false, requireChange = true }) {
+                       allowEmpty = false, requireChange = true, onCancel = null }) {
   let armed = null;
   const label = button.textContent;
   const ask = askBox(button);
@@ -1265,7 +1504,10 @@ function makeRenamer({ button, field, current, apply, say, armedLabel = "Save ne
     if (requireChange && v === cur) { say?.("the name was not changed"); return; }
     await apply(v);
   };
-  const cancel = () => { const after = armed?.after; end(true); after?.(); say?.("rename cancelled - the name is unchanged"); };
+  const cancel = () => {
+    const after = armed?.after; end(true); after?.(); say?.("rename cancelled - the name is unchanged");
+    onCancel?.();
+  };
   const click = async () => {
     if (armed) { armed.el.focus(); return; }   // a 2nd press does nothing - the box's Confirm does it
     const f = field(); const cur = current();
@@ -1304,58 +1546,140 @@ const firstNode = (type) => graphNodes(type)[0] || null;
 const cleanPart = (s) => String(s ?? "").trim();
 
 // What each part of the final prompt would be RIGHT NOW, read from the page.
-// Her trigger word, e.g. "(lorasusana:1.1)" - only in trained-face mode, and not when the Face
-// Shelf's strength is 0. Its weight comes from the Face Shelf's trigger_weight dial.
-function liveTrigger() {
-  if (widgetValue(firstNode("FreedomFaceSource"), "mode") !== "trained_face") return "";
-  const shelfNode = firstNode("FreedomFaceShelf");
-  if (Number(widgetValue(shelfNode, "strength")) === 0) return "";
-  return cleanPart(shelfNode?.__ffs?.trigEl?.dataset?.text);
+// TRIGGER WORDS (user, 2026-10-06): every source that sends a trigger word lands in the Positive Summary
+// Signal (7e), one row each, after the model's starting words and before your own words:
+//  - trained face: her word as the Face Shelf formats it, e.g. "(lorasusana:1.1)" (not when the
+//    shelf's strength is 0); its row carries the shelf's trigger weight and strength and the three
+//    pass strengths, each linked both ways to its own dial;
+//  - random face: no row here. Since 2026-10-06 (user) Portrait Master's words go through the
+//    Physical box (7e) and fill 7g's Physical spot instead (liveParts below);
+//  - every LoRA bank row that is on, has a LoRA and that LoRA has a trigger word: "(word:strength)",
+//    one box linked both ways to the row's strength.
+// A source switched off or removed: its row is gone and its word is not sent.
+function triggerRows() {
+  const rows = [];
+  const mode = widgetValue(firstNode("FreedomFaceSource"), "mode");
+  if (mode === "trained_face") {
+    const shelf = firstNode("FreedomFaceShelf");
+    const t = Number(widgetValue(shelf, "strength")) === 0 ? "" : cleanPart(shelf?.__ffs?.trigEl?.dataset?.text);
+    if (t) {
+      const stack = firstNode("FreedomSelectedFaceLoraStack");
+      const boxes = [{ node: shelf, name: "trigger_weight", label: "word weight" },
+                     { node: shelf, name: "strength", label: "face file strength" }];
+      for (const i of [1, 2, 3])
+        if (stack && widgetValue(stack, "enabled_" + i) !== false) boxes.push({ node: stack, name: "strength_" + i, label: "pass " + i });
+      rows.push({ key: "face", text: t, shown: t, boxes });
+    }
+  }
+  for (const bank of graphNodes("FreedomLoraStack")) {
+    if (bank.mode === 2 || bank.mode === 4) continue;           // muted / bypassed box sends nothing
+    const info = bank.__fls?.info || {};
+    for (let i = 1; i <= 12; i++) {
+      const lw = widget(bank, "lora_" + i);
+      if (!lw) break;
+      const lora = cleanPart(lw.value);
+      if (!lora || !widgetValue(bank, "enabled_" + i)) continue;
+      // each word or word set the maker lists gets its own bracket (user, 2026-11-10: a ticked LoRA copies ALL its
+      // word sets); one bracket per set lets 7e cut at a whole set when page 1 is full and the rest goes to its
+      // overflow box. One giant bracket could not be cut (Orgasm Face's 7 sets = about 91 places, page 1 holds 75).
+      const sets = (info[lora]?.trigger_sets || [info[lora]?.trigger]).map(cleanPart).filter(Boolean);
+      if (!sets.length) continue;
+      const st = Number(widgetValue(bank, "strength_" + i));
+      const w = Number.isFinite(st) ? +st.toFixed(3) : st;
+      const text = sets.map((t) => `(${t}:${w})`).join(", ");
+      rows.push({ key: "lora" + i, text, shown: text, boxes: [{ node: bank, name: "strength_" + i, label: "LoRA strength", bankRow: i }] });
+    }
+  }
+  return rows;
 }
+// All trigger words as they are sent, joined; the Portrait Master row sends its marker.
+function liveTrigger() { return triggerRows().map((r) => r.text).join(", "); }
+// The same, as shown on screen (Portrait Master's actual words instead of the marker).
+function triggerDisplay() { return triggerRows().map((r) => r.shown).join(", "); }
 
-// Her trigger word lives in the Summary Signal part, right after the model's text (user,
+// Her trigger word lives in the Positive Summary Signal part, right after the model's text (user,
 // 2026-10-01, choice 2: shown locked in 7c; the weight is still set on the Face Shelf). So the
-// Summary Signal part is: model text, trigger word, your words. Random-face mode is unchanged:
+// Positive Summary Signal part is: model text, trigger word, your words. Random-face mode is unchanged:
 // Portrait Master's words go in the face part, written at Run.
 function liveParts() {
-  const live = { front: "", face: "", physical: "", scene: "", model: "", trig: "" };
-  const sig = firstNode("FreedomCheckpointFrontText")?.__cfp;
+  const live = { front: "", face: "", physical: "", actions: "", scene: "", model: "", trig: "" };
+  const sig = firstNode("FreedomCheckpointStartingWords")?.__cfp;
   const mode = widgetValue(firstNode("FreedomFaceSource"), "mode");
   const trig = liveTrigger();
   if (sig) {
-    live.model = sig.enabled() && sig.front ? cleanPart(sig.front) : "";
+    live.model = sig.enabled() && sig.startingWords ? cleanPart(sig.startingWords) : "";
     live.trig = trig;
     live.front = [live.model, trig, cleanPart(sig.words())].filter(Boolean).join(", ");
   }
-  if (mode === "trained_face") {
-    live.face = sig ? "" : trig;                // no Summary Signal box: as before
-  } else if (mode === "random_face") {
-    live.face = PM_MARKER;
-  }
+  if (mode === "trained_face") live.face = sig ? "" : trig;   // no Positive Summary Signal box: as before
   const boxOf = (type, name) => {
     const n = firstNode(type); const w = widget(n, name);
     if (!w) return "";
     const ta = textareaOf(w);
     return cleanPart(ta ? ta.value : w.value);
   };
-  live.physical = boxOf(PHYSICAL_NODE, "physical");
+  // Random face (user, 2026-10-06): Portrait Master's words ARE the Physical words. 7e shows them
+  // read-only (pm_display.js; your typed words are kept, hidden) and 7g's Physical spot holds the
+  // marker, which shows Portrait Master's current words and is filled with the real ones at Run.
+  // So the blue order button moves Portrait Master's words in front of or behind the Scene.
+  live.physical = mode === "random_face" ? PM_MARKER : boxOf(PHYSICAL_NODE, "physical");
   live.scene = boxOf(SCENE_NODE, "scene");
+  live.actions = boxOf(ACTIONS_NODE, "actions");
+  live.negative = boxOf(NEGATIVE_NODE, "negative");
+  // STEP 7h Negative Summary Signal (user, 2026-10-30): the model's don't-want words, then your words.
+  const neg = firstNode(NEG_SIGNAL_NODE)?.__cfp;
+  live.negfront = neg ? [neg.enabled() && neg.startingWords ? cleanPart(neg.startingWords) : "", cleanPart(neg.words())]
+    .filter(Boolean).join(", ") : "";
   return live;
 }
 
-const FINAL_KEYS = ["front", "face", "physical", "scene"];      // the user's order
-const PART_NAMES = { front: "Summary Signal", face: "trigger word / Portrait Master",
-                     physical: "Physical Description", scene: "Scene" };
+const FINAL_KEYS = ["front", "face", "physical", "actions", "scene"];      // order 1 (user, 2026-11-09, Q139 = 1)
+const PART_NAMES = { front: "Positive Summary Signal", face: "trigger word",
+                     physical: "Physical Description", actions: "Actions and poses",
+                     scene: "Camera, framing, lighting, scene", negative: "Don't-want",
+                     negfront: "Negative Summary Signal" };
+// The six orders of the three parts after the Positive Summary Signal (user, 2026-11-09, Q144 = 4) - the same
+// as nodes.py ORDERS. Looks = Physical, actions = 7g, camera = 7f (camera, framing, lighting and scene together).
+const ORDER_KEYS = { 1: ["physical", "actions", "scene"], 2: ["physical", "scene", "actions"],
+                     3: ["actions", "physical", "scene"], 4: ["actions", "scene", "physical"],
+                     5: ["scene", "physical", "actions"], 6: ["scene", "actions", "physical"] };
+const ORDER_WORDS = { 1: "looks, actions, camera", 2: "looks, camera, actions", 3: "actions, looks, camera",
+                      4: "actions, camera, looks", 5: "camera, looks, actions", 6: "camera, actions, looks" };
+// The don't-want parts are not joined into the wanted words; they are their own section of 7j:
+// the Negative Summary Signal first, then the Don't-want box (user, 2026-10-30, Q42 = 1).
+const watchedKeys = () => FINAL_KEYS.concat(firstNode(NEG_SIGNAL_NODE) ? ["negfront"] : [])
+  .concat(firstNode(NEGATIVE_NODE) ? ["negative"] : []);
+const joinNegative = (p) => ["negfront", "negative"].map((k) => cleanPart(p && p[k]).replace(/^,+|,+$/g, "").trim())
+  .filter(Boolean).join(", ");
 
 function finalParts(node) {
   try { const p = JSON.parse(widgetValue(node, "final_parts") || "{}"); return p && typeof p === "object" ? p : {}; }
   catch (e) { return {}; }
 }
-// The blue button under the final box swaps Physical and Scene (user, 2026-10-02); the choice
-// is kept in the saved parts as "order", which the server reads too (nodes.py join_final).
-const sceneFirst = (p) => (p && p.order) === "scene_first";
-const orderOf = (p) => sceneFirst(p) ? ["front", "face", "scene", "physical"] : FINAL_KEYS;
-const joinParts = (p) => orderOf(p).map((k) => cleanPart(p[k])).filter(Boolean).join(", ");
+// The six numbered buttons under the final box pick the order (user, 2026-11-09); the choice is kept in the
+// saved parts as "order" (1-6), which the server reads too (nodes.py order_number / join_final). The old blue
+// button's "scene_first" (Scene before Physical, 2026-10-02) is order 5; nothing saved is order 1.
+const orderNum = (p) => {
+  const o = p && p.order;
+  if (o === "scene_first") return 5;
+  const n = parseInt(o, 10);
+  return ORDER_KEYS[n] ? n : 1;
+};
+const orderOf = (p) => ["front", "face", ...ORDER_KEYS[orderNum(p)]];
+// Portrait Master in charge: the marker sits in 7g's Physical part (since 2026-10-06, user), and the
+// final box shows Portrait Master's words there as 7e shows them. Older saved layouts kept the marker
+// in the face part or the Positive Summary Signal part; for those the typed Physical words are still left out.
+const pmInCharge = (p) => cleanPart(p && p.physical) === PM_MARKER || cleanPart(p && p.face) === PM_MARKER
+  || String((p && p.front) || "").includes(PM_MARKER);
+const pmOldLayout = (p) => cleanPart(p && p.physical) !== PM_MARKER
+  && (cleanPart(p && p.face) === PM_MARKER || String((p && p.front) || "").includes(PM_MARKER));
+const pmText = () => window.__freedomPM?.text;
+// Each part loses its own first and last commas before the parts are joined with ", ", so there is never a ",,"
+// (user, 2026-11-11, Q168 = 1) - the same rule as trim_commas in nodes.py.
+const trimCommas = (s) => String(s ?? "").replace(/^[\s,]+|[\s,]+$/g, "");
+const joinParts = (p) => orderOf(p).filter((k) => !(k === "physical" && pmOldLayout(p)))
+  .map((k) => trimCommas(pmText() ? cleanPart(p[k]).split(PM_MARKER).join(pmText()) : cleanPart(p[k])))
+  .filter(Boolean).join(", ");
 
 // Pressing a green button: that box's text goes into the final box. The face
 // part (trigger word / Portrait Master marker) has no box of its own, so every
@@ -1369,17 +1693,17 @@ function updateFinal(key) {
   if (key === "front") { parts.model = live.model; parts.trig = live.trig; }
   parts.face = live.face;
   // Every green button keeps her trigger word current (as it always kept the face part current),
-  // without taking in Summary Signal words that its own green button has not been pressed for.
+  // without taking in Positive Summary Signal words that its own green button has not been pressed for.
   if (key !== "front") refreshTrigger(parts, live);
   setWidget(node, "final_parts", JSON.stringify(parts));
   node.__final?.render();
   return null;
 }
 
-// Put the live trigger word into the saved Summary Signal part, in place of the one stored
+// Put the live trigger word into the saved Positive Summary Signal part, in place of the one stored
 // there (or after the model's text when none was stored), leaving the rest of it alone.
 function refreshTrigger(parts, live) {
-  if (!firstNode("FreedomCheckpointFrontText")) return;
+  if (!firstNode("FreedomCheckpointStartingWords")) return;
   const old = cleanPart(parts.trig), now = cleanPart(live.trig);
   if (old === now && parts.trig !== undefined) return;
   let front = cleanPart(parts.front);
@@ -1394,7 +1718,69 @@ function refreshTrigger(parts, live) {
   parts.front = front.replace(/(\s*,\s*){2,}/g, ", ").replace(/^\s*,\s*|\s*,\s*$/g, "");
   parts.trig = now;
 }
-window.__freedomFinal = { update: updateFinal, liveParts, liveTrigger };
+// Switching the face source (STEP 2: trained face / random face / off) or Portrait Master's pair
+// (4c Face Generator / 4d Base Character; 4c and 4d swapped 2026-11-03, Q76 = 1) updates 7g by itself, the same as pressing 7e's green button
+// (user, 2026-10-06 - the one exception to "only the green buttons change 7g"). 7g kept the face part
+// of the mode it was last filled in: Portrait Master's marker while STEP 2 was on trained face left
+// the Physical words out at Run. The STEP 7c WATCHER checks the result through switchCheck().
+const SETTLE_MS = 3000;                 // a workflow that is still loading is not a switch
+function switchState() {
+  return { mode: String(widgetValue(firstNode("FreedomFaceSource"), "mode") ?? ""),
+           pair: String(widgetValue(firstNode("FreedomPortraitUserPreset"), "active_of_pair") ?? "") };
+}
+function autoOnSwitch(node) {
+  const now = switchState();
+  const a = node.__auto || (node.__auto = { born: Date.now(), last: null });
+  const trigNow = liveTrigger();
+  if (Date.now() - a.born < SETTLE_MS || a.mode === undefined) { a.mode = now.mode; a.pair = now.pair; a.trig = trigNow; return; }
+  // trigger words changed (a LoRA row on/off, a dial, the face shelf) with no mode switch: put the new
+  // trigger words into 7j's Positive Summary Signal part, leaving everything else as its green buttons left it
+  if (trigNow !== a.trig && now.mode === a.mode && now.pair === a.pair) {
+    const was = a.trig; a.trig = trigNow;
+    const parts = finalParts(node), live = liveParts();
+    refreshTrigger(parts, live);
+    setWidget(node, "final_parts", JSON.stringify(parts));
+    markChanged(); node.__final?.render();
+    const ok = cleanPart(finalParts(node).trig) === cleanPart(live.trig);
+    a.last = { when: new Date().toLocaleTimeString(), what: `trigger words '${was || "none"}' -> '${trigNow || "none"}'`, err: ok ? null : "7k did not take the new trigger words" };
+    return;
+  }
+  a.trig = trigNow;
+  const what = [];
+  if (now.mode !== a.mode) what.push(`STEP 2 ${a.mode || "(none)"} -> ${now.mode || "(none)"}`);
+  if (now.pair !== a.pair) what.push(`Portrait Master pair ${a.pair || "(none)"} -> ${now.pair || "(none)"}`);
+  a.mode = now.mode; a.pair = now.pair;
+  if (!what.length) return;
+  const err = updateFinal("physical");
+  if (!err) markChanged();
+  // confirm it really landed: 7g's face part and Physical part now match the boxes
+  const parts = finalParts(node), live = liveParts();
+  const landed = !err && cleanPart(parts.face) === cleanPart(live.face) && cleanPart(parts.physical) === cleanPart(live.physical);
+  a.last = { when: new Date().toLocaleTimeString(), what: what.join("; "), err: err || (landed ? null : "7k did not take the new text") };
+}
+const MODE_WORDS = { trained_face: "trained face", random_face: "random face", off: "face off",
+                     picture_conversion: "picture conversion (STEP 12; the prompt boxes here are not used)" };
+// For the STEP 7c WATCHER: { text, err } or null when there is no 7g in this workflow.
+function switchCheck() {
+  const node = firstNode(FINAL_NODE);
+  if (!node) return null;
+  const parts = finalParts(node), live = liveParts();
+  const mode = switchState().mode;
+  const want = MODE_WORDS[mode] || mode || "(no STEP 2 box)";
+  const has = pmInCharge(parts) ? "random face (Portrait Master's words)" : "trained face (her trigger word)";
+  const last = node.__auto?.last;
+  if (last?.err) return { text: `7k: PROBLEM - after ${last.what} at ${last.when}: ${last.err}.`, err: true };
+  if (cleanPart(parts.face) !== cleanPart(live.face) || pmInCharge(parts) !== (mode === "random_face"))
+    return { text: `7k: PROBLEM - 7k is still set for ${has} but STEP 2 is on ${want}; press 7h's button.`, err: true };
+  if (mode === "random_face" && cleanPart(parts.physical) !== PM_MARKER)
+    return { text: "7k: PROBLEM - 7k's Physical spot does not hold Portrait Master's words; press 7h's green button.", err: true };
+  if (firstNode("FreedomCheckpointStartingWords") && cleanPart(parts.trig) !== cleanPart(live.trig))
+    return { text: `7k: PROBLEM - the trigger words in 7k ('${parts.trig || "none"}') are not the ones shown in 7e ('${live.trig || "none"}'); press 7e's green button.`, err: true };
+  const pmNote = mode === "random_face" ? " Portrait Master's words are in 7k's Physical spot." : "";
+  return { text: (last ? `7k: updated by itself after ${last.what} at ${last.when}. Checked.`
+                       : `7k: matches STEP 2 (${want}). Checked.`) + pmNote, err: false };
+}
+window.__freedomFinal = { update: updateFinal, liveParts, liveTrigger, switchCheck, triggerRows, triggerDisplay };
 
 // The big green button under a prompt box.
 function greenButton(node, name, key) {
@@ -1403,16 +1789,34 @@ function greenButton(node, name, key) {
   const msg = el("div", { className: "fpsl-status" });
   root.append(btn, msg);
   for (const ev of ["pointerdown", "wheel", "contextmenu", "keydown"]) root.addEventListener(ev, (e) => e.stopPropagation());
-  btn.onclick = () => {
+  // Under 7e in random face (user, 2026-10-06) the button reads Portrait Master's
+  // dials now, puts the words in this box and so in 7g's Physical spot. (The box also follows every
+  // Portrait Master dial change by itself; this is the "update now".)
+  const pmMode = () => key === "physical" && widgetValue(firstNode("FreedomFaceSource"), "mode") === "random_face";
+  const look = () => {
+    const on = pmMode();
+    if (btn.__pm === on) return;
+    btn.__pm = on;
+    btn.className = "fpsl-green";                // green like every other update button (user, 2026-11-02; was yellow)
+    btn.textContent = on ? "Update now from Portrait Master's dials" : "Update the FINAL COMBINED PROMPT";
+  };
+  look();
+  const timer = setInterval(() => { if (!node.graph) { clearInterval(timer); return; } look(); }, 500);
+  btn.onclick = async () => {
+    const pm = pmMode();
+    if (pm && node.__fpmd) await node.__fpmd.refresh(true);
     const err = updateFinal(key);
-    msg.textContent = err || `done - the FINAL COMBINED PROMPT now has this box's text (${new Date().toLocaleTimeString()})`;
+    if (!err) { markChanged(); firstNode(FINAL_NODE)?.__final?.render(); }
+    msg.textContent = err || (pm
+      ? `done - Portrait Master's words are in this box and in the FINAL COMBINED PROMPT (${new Date().toLocaleTimeString()})`
+      : `done - the FINAL COMBINED PROMPT now has this box's text (${new Date().toLocaleTimeString()})`);
     msg.className = "fpsl-status" + (err ? " bad" : "");
   };
   makeAdjustable(node, name, root);
   node.addDOMWidget(name, "div", root, { serialize: false, hideOnZoom: false });
 }
 
-// STEP 7f - the final box, its watcher line, and the Prompt Watcher field.
+// STEP 7j - the final box, its watcher line, and the Prompt Watcher field (7f until 2026-10-03, 7i until 2026-10-30).
 function buildFinal(node) {
   const pw = widget(node, "final_parts");
   if (pw) {                                   // the saved parts field stays, hidden
@@ -1421,36 +1825,62 @@ function buildFinal(node) {
   }
   const top = el("div", { className: "fpsl-root" });
   top.innerHTML = `<div class="fpsl-where">FINAL COMBINED PROMPT - what goes to the engine at Run</div>
-    <div class="fpsl-status">Read-only. Only the green buttons change it. Order: Summary Signal (the model's text, her trigger word in trained-face mode, your words), Portrait Master's words in random-face mode, Physical Description, Scene (the blue button below swaps those two).</div>
-    <div class="ffinal-text"></div>`;
+    <div class="fpsl-status">Read-only. Only the green buttons change it. Order: the Positive Summary Signal first (the model's text, trigger words, your words - its box and the overflow box beneath it), then three parts in the order picked with the numbered buttons below: looks (Physical Description - Portrait Master's words in random-face mode), actions (Actions and poses) and camera (Camera, framing, lighting, scene).</div>
+    <div class="ffinal-text"></div>
+    <div class="fpsl-where ffinal-neg-head">DON'T WANT - sent to the engine at Run as the don't-want prompt: STEP 7i Negative Summary Signal (and its overflow box), then STEP 7j Don't-want Prompt (from their green buttons)</div>
+    <div class="ffinal-text ffinal-neg"></div>`;
   const text = top.querySelector(".ffinal-text");
+  const negText = top.querySelector(".ffinal-neg");
+  const negHead = top.querySelector(".ffinal-neg-head");
   // Closed to the mouse and keyboard: no clicking in, no selecting, no typing. A
   // plain block with no tabindex can never take the cursor.
   for (const ev of ["mousedown", "pointerdown", "keydown", "focus", "selectstart", "copy", "cut", "paste", "contextmenu", "dblclick"])
-    text.addEventListener(ev, (e) => { e.preventDefault(); e.stopPropagation(); }, true);
+    for (const t of [text, negText]) t.addEventListener(ev, (e) => { e.preventDefault(); e.stopPropagation(); }, true);
   makeAdjustable(node, "freedom_parts_final_text", top, 120);
   node.addDOMWidget("freedom_parts_final_text", "div", top, { serialize: false, hideOnZoom: false });
 
-  // Blue button right under the final box (user, 2026-10-02, choice 1): each click swaps
-  // Physical Description and Scene at once; the line under it says which order is in use.
-  // Saved with the workflow (it lives in the final box's own saved parts).
-  const swap = el("div", { className: "fpsl-root" });
-  const swapBtn = el("button", { className: "fpsl-blue", textContent: "Switch the order of the Scene Prompt and the Physical Prompt" });
+  // Six numbered order buttons right under the final box, three rows of two (user, 2026-11-09, Q144 = 4: "Replace
+  // the one button with Six buttons, three rows, labeled AND numbered"), with a tick box flush above the first row:
+  // ticked, one Run makes all six orders (six times the pictures set in STEP 8b, all with the same seed). The button
+  // in use is green; the rest keep the old button's blue. Saved with the workflow, in the final box's own saved parts
+  // ("order" 1-6, "all_orders"). Replaces the blue "Switch the order" button (2026-10-02).
+  const swap = el("div", { className: "fpsl-root ford" });
+  const allBox = el("input", { type: "checkbox", className: "ford-tick" });
+  const allRow = el("label", { className: "ford-all" }, [allBox,
+    el("span", { textContent: "Make all six orders in one Run (six times the number of pictures set in STEP 8b, all with the same seed)" })]);
+  const grid = el("div", { className: "ford-grid" });
+  const orderBtns = Object.keys(ORDER_KEYS).map((k) => {
+    const n = Number(k);
+    const b = el("button", { className: "fpsl-blue ford-btn", textContent: `${n}  -  ${ORDER_WORDS[n]}` });
+    b.onclick = () => {
+      const parts = finalParts(node);
+      parts.order = n;
+      setWidget(node, "final_parts", JSON.stringify(parts));
+      markChanged();
+      node.__final?.render();
+    };
+    grid.append(b);
+    return b;
+  });
   const swapLine = el("div", { className: "fpsl-status" });
-  swap.append(swapBtn, swapLine);
+  // the tick box and the buttons share one wrapper with no space between them, so the tick box sits flush on the first row
+  swap.append(el("div", { className: "ford-head" }, [allRow, grid]), swapLine);
   for (const ev of ["pointerdown", "wheel", "contextmenu", "keydown"]) swap.addEventListener(ev, (e) => e.stopPropagation());
-  const showOrder = () => {
-    swapLine.textContent = sceneFirst(finalParts(node))
-      ? "Order now: ... Scene Prompt, then Physical Description."
-      : "Order now: ... Physical Description, then Scene Prompt.";
-  };
-  swapBtn.onclick = () => {
+  allBox.onchange = () => {
     const parts = finalParts(node);
-    if (sceneFirst(parts)) delete parts.order; else parts.order = "scene_first";
+    if (allBox.checked) parts.all_orders = true; else delete parts.all_orders;
     setWidget(node, "final_parts", JSON.stringify(parts));
     markChanged();
     node.__final?.render();
-    showOrder();
+  };
+  const showOrder = () => {
+    const parts = finalParts(node), n = orderNum(parts), all = parts.all_orders === true;
+    orderBtns.forEach((b, i) => { b.className = (i + 1 === n ? "fpsl-green" : "fpsl-blue") + " ford-btn"; });
+    if (allBox.checked !== all) allBox.checked = all;
+    swapLine.textContent = all
+      ? `The tick box is on: one Run makes all six orders, 1 to 6, each with the number of pictures set in STEP 8b. `
+        + `With the tick box off, Run uses order ${n} (${ORDER_WORDS[n]}).`
+      : `Order now: ${n} - ${ORDER_WORDS[n]}. The Positive Summary Signal always comes first.`;
   };
   makeAdjustable(node, "freedom_parts_final_order", swap, 60);
   node.addDOMWidget("freedom_parts_final_order", "div", swap, { serialize: false, hideOnZoom: false });
@@ -1474,13 +1904,18 @@ function buildFinal(node) {
     const joined = joinParts(parts);
     text.textContent = joined || "(empty - press a green button on a prompt box)";
     text.classList.toggle("empty", !joined);
+    const hasNeg = !!(firstNode(NEGATIVE_NODE) || firstNode(NEG_SIGNAL_NODE));
+    negHead.style.display = negText.style.display = hasNeg ? "" : "none";
+    const neg = joinNegative(parts);
+    negText.textContent = neg || "(empty - press the green buttons on STEP 7i Negative Summary Signal and STEP 7j Don't-want Prompt)";
+    negText.classList.toggle("empty", !neg);
     showOrder();
   };
   const check = () => {
     const parts = finalParts(node), live = liveParts();
-    const stale = FINAL_KEYS.filter((k) => cleanPart(parts[k]) !== cleanPart(live[k]));
+    const stale = watchedKeys().filter((k) => cleanPart(parts[k]) !== cleanPart(live[k]));
     if (!stale.length) { line.textContent = "Up to date - the final prompt matches every box."; line.className = "ffinal-watch ok"; return; }
-    // Only her trigger word changed inside the Summary Signal part? Any green button fixes that.
+    // Only her trigger word changed inside the Positive Summary Signal part? Any green button fixes that.
     const t = { ...parts }; refreshTrigger(t, live);
     const onlyTrigger = cleanPart(t.front) === cleanPart(live.front);
     // one note for everything any green button fixes (her trigger word / Portrait Master's slot)
@@ -1492,14 +1927,14 @@ function buildFinal(node) {
   };
   node.__final = { render, check, last: pwBox.querySelector(".ffinal-last") };
   render(); check();
-  const timer = setInterval(() => { if (!node.graph) { clearInterval(timer); return; } render(); check(); }, 500);
+  const timer = setInterval(() => { if (!node.graph) { clearInterval(timer); return; } autoOnSwitch(node); render(); check(); }, 500);
 }
 
 // --------------------------------------------------------------------------- //
 // registration
 // --------------------------------------------------------------------------- //
 async function refreshEverything() {
-  await Promise.all([reloadPrompts(), reloadPhrases(), reloadParts()]);
+  await Promise.all([reloadPrompts(), reloadPhrases(), reloadParts(), loadTriggers()]);
   attachToPromptBox();
   refreshAll();
 }
@@ -1508,28 +1943,35 @@ app.registerExtension({
   name: "freedom.prompt_slots",
 
   async setup() {
-    // The Prompt Watcher field in STEP 7f: what the engine got on the last run.
+    // The Prompt Watcher field in STEP 7g: what the engine got on the last run.
     const { api } = await import("../../scripts/api.js");
     api.addEventListener("executed", ({ detail }) => {
       const out = detail?.output || {};
       const n = app.graph?.getNodeById?.(Number(detail?.node));
-      if (out.finished_prompt && n?.comfyClass === FINAL_NODE && n.__final)
-        n.__final.last.value = out.finished_prompt[0] ?? "";
+      if (out.finished_prompt && n?.comfyClass === FINAL_NODE && n.__final) {
+        const ords = out.finished_orders || [];
+        const many = out.finished_prompt.length > 1;
+        n.__final.last.value = out.finished_prompt
+          .map((t, i) => (ords[i] ? `ORDER ${ords[i]} (${ORDER_WORDS[ords[i]] || ""}): ` : "") + (t ?? ""))
+          .join(many ? "\n\n" : "") +
+          (out.finished_negative ? "\n\nDON'T WANT: " + (out.finished_negative[0] ?? "") : "");
+      }
     });
   },
 
   async nodeCreated(node) {
     const cls = node.comfyClass || node.type;
-    if (cls === SCENE_NODE || cls === PHYSICAL_NODE) {
+    if (cls === SCENE_NODE || cls === ACTIONS_NODE || cls === PHYSICAL_NODE || cls === NEGATIVE_NODE) {
       installCss();
-      const spec = cls === SCENE_NODE ? SCENE_SPEC : PHYSICAL_SPEC;
+      const spec = cls === SCENE_NODE ? SCENE_SPEC : cls === ACTIONS_NODE ? ACTIONS_SPEC
+        : cls === PHYSICAL_NODE ? PHYSICAL_SPEC : NEGATIVE_SPEC;
       if (spec.shelfTitle) {
         // The shelf's title, at the very top, above the slot dial (user, 2026-09-30).
         const head = el("div", { className: "fpsl-shelf-title", textContent: spec.shelfTitle });
         node.addDOMWidget(`freedom_parts_${spec.kind}_heading`, "div", head, { serialize: false, hideOnZoom: false });
       }
       buildPartsSection(node, spec);
-      greenButton(node, `freedom_parts_${spec.kind}_update`, spec.finalKey);
+      if (spec.finalKey) greenButton(node, `freedom_parts_${spec.kind}_update`, spec.finalKey);
       // Reading order: dial, name, saved window, shelf buttons, the box, green button.
       // (The two hidden real fields keep their nodes.py order, which is what is saved.)
       const want = [`freedom_parts_${spec.kind}_heading`, spec.slot, spec.name, spec.saved, `freedom_parts_${spec.kind}_window`,

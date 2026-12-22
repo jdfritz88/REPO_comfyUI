@@ -1,0 +1,11 @@
+{
+  "node": "KSampler",
+  "model": "dreamshaperXL_lightningDPMSDE.safetensors",
+  "values": {
+    "sampler_name": "dpmpp_sde",
+    "scheduler": "karras",
+    "steps": 4,
+    "cfg": 2.0
+  },
+  "_saved": "2026-10-03 23:56:35"
+}

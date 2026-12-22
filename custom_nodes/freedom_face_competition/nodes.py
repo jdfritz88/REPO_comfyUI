@@ -44,7 +44,7 @@ DEFAULT_STATE = {
     "pose_image": "",                   # filename in ComfyUI/input
     "expression_image": "",             # filename in ComfyUI/input (used when mode == photo)
     "driving_image": "",                # filename in ComfyUI/input - Method 4 expression source
-    "hair_reference_image": "",         # filename in ComfyUI/input - her real hair, for the hair fixes on Methods 1 and 4
+    "hair_reference_image": "",         # filename in ComfyUI/input - her real hair, for the hair repaint on Methods 1 and 4
     "photo_folder": "",                 # folder of the person's reference photos
     # skip flags - True means "skip this method until unticked"
     **{f"skip_{k}": False for k, _ in METHODS},
@@ -163,7 +163,7 @@ class FreedomFaceComp:
         # Method 4's expression driver - a separate photo, or fall back to `expr`
         driving = _load_input_image(s["driving_image"]) if s.get("driving_image") else expr
 
-        # her real hair, for the hair-repaint and hair-transfer branches on Methods 1 and 4
+        # her real hair, for the hair-repaint branches on Methods 1 and 4
         hair_ref = _load_input_image(s["hair_reference_image"])
 
         return (pose, photos, expr, s["prompt"], s["negative"],
@@ -192,7 +192,7 @@ class FreedomChainLink:
 
 class FreedomPresetsMethod1:
     """UI-only control panel - save/load a named snapshot of every widget
-    value across every Method 1 node (the face swap + both hair fixes).
+    value across every Method 1 node (the face swap + the hair repaint).
     Does nothing at graph-execution time; the panel applies values directly
     to live node widgets via the same JS pattern FreedomFaceComp's skip
     checkboxes use. Not wired to anything else in the workflow."""

@@ -246,7 +246,7 @@
         "Node name for S&R": "LoraLoaderModelOnly"
       },
       "widgets_values": [
-        "Hands zib v1.safetensors",
+        "Wan2.2-sfbehind_v2.1\\sfbehind_v2.1_high_noise.safetensors",
         1.0
       ],
       "title": "STEP 2c  -  motion / expression LoRA  [OFF]  -  big-shapes expert",
@@ -287,7 +287,7 @@
         "Node name for S&R": "LoraLoaderModelOnly"
       },
       "widgets_values": [
-        "Hands zib v1.safetensors",
+        "Wan2.2-sfbehind_v2.1\\sfbehind_v2.1_low_noise.safetensors",
         1.0
       ],
       "title": "STEP 2d  -  motion / expression LoRA  [OFF]  -  detail expert",

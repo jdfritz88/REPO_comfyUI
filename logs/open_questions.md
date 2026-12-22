@@ -1,0 +1,77 @@
+﻿# Claude's open questions - REPO_comfyUI
+
+Topic: the fashion nude set. Subtopic: the hair step (2c, step 2 part c) and the non-AI hair capture.
+
+**Q306. What must the paint do with the captured hair?** - Status: ANSWERED 2026-12-22 by the user, option 5 with their own text: build the pipeline quoted below, inside 2c, none of it AI - seeds (crown clusters + head-side masses), sure background (outline, clothes mask, face skin, clip boxes), low-resolution grabCut in mask mode, K-means k=3 cleanup with brightness and colour-band thresholds, connectivity to the crown + strand-orientation rule, area and hole cleanup, guided-filter matte, then the shape answers, the card outline and the render control layer, with the user outline as the score; and test first whether the small cut holds her thin strands and whether the clips drag the cut.
+What it is about: 2c (step 2, part c, the step that reads her hair and records it) will capture her hair as a soft mask (a see-through black-and-white picture of the hair). The painting job (the set of instructions for one picture; the paint is the picture-making run) already has a mask slot and an "inpaint image" slot (a picture the paint works into), used today only by the feet pass (the closing pass that paints her feet). The question is whether the hair mask is handed to the paint at all, and if so how.
+What is known: without the mask the painter (the picture-making program) turns her thrown, open hair into a flat curtain (seen in every try so far). The captured mask can be handed as a second masked control layer (a guiding layer for one area), or used by a hair-focused pass (one extra round on the hair only), or only compared against the result (a new check) without steering it.
+Why it matters: it decides what "working hair" means for this set, the shape of the 4a job (step 4, part a, the painting step), and whether a new check is written.
+Options:
+1. Hand the mask to the paint as a masked control layer, and leave the checks as they are — the paint follows the captured spread.
+2. Hand the mask as a masked control layer and add a check that compares the painted hair with the captured mask, so a collapsed curtain fails.
+3. Use a separate hair pass on the hair band only (its own strength and window), no mask to the first pass.
+4. Only record and compare (a check), steer nothing.
+
+**Q307. Who draws the outline the capture is judged against?** - Status: DELETED BY OVERRIDE 2026-12-22 (the user wrote "override delete q307"); it left the ledger and its place went to Q308.
+What it is about: the user drew a red outline round yuri's hair (yuri is the character in this picture) as the true answer, and the capture should be scored against it (overlap and edge distance). Later characters need the same.
+What is known: the user will not draw one for every character by hand for ever, and an algorithm scored only against itself proves nothing.
+Why it matters: it decides whether the capture has a measurable target, and who keeps producing targets.
+Options:
+1. The user's outline is the benchmark for yuri now, and each new character gets one hand outline before her hair step is trusted.
+2. Only yuri is benchmarked by hand; later characters are judged by eye.
+3. No hand outlines; the capture is judged by the checks that already exist.
+4. The user marks once per character only if the capture fails by eye.
+
+**Q308. Do the two hair clips belong inside the hair mask?** - Status: DELETED BY OVERRIDE 2026-12-22 (the user wrote "Override delete q308. The priority is her hair.").
+What it is about: two small clips sit in her fringe, one on each side (step 2h records one seen, one not). The capture seeds itself from her hair colour, so the clips' own dark colour sits inside the hair region.
+What is known: the clips are metal, not hair, but at paint time they must stay visible in the hair.
+Why it matters: it changes the mask, the strand count, the hair-over-face share and what the paint is told.
+Options:
+1. Clips are left inside the hair mask (they are part of the hair mass).
+2. Clips are cut out of the mask and carried by their own 2h answers.
+3. Clips are cut out of the mask but listed as a hole the paint must not fill.
+
+**Q309. Where is the hair captured from?** - Status: ANSWERED 2026-12-22 by the user, option 5 with their words: the hair comes FROM the FROM image and is added to the cards going forward in each succeeding step and finally in the stage 4 render - FROM only, no painted re-capture, and the manuals of every file, tool and process are read before the code is written.
+What it is about: the capture reads the FROM picture (picture 1, the clothed picture the run starts from). After a paint, her hair exists again in the painted picture, at a different length and spread.
+What is known: the words-only run never re-reads the FROM after 2c except by the checks.
+Why it matters: it decides whether hair faults can ever be repaired in a later pass, and whether 2c's answers can be refreshed.
+Options:
+1. FROM only; hair is a reading of her own picture, never re-read.
+2. Also allow a hair re-capture from a painted picture as a repair, with the FROM still the truth.
+3. Re-capture from the painted picture whenever a hair check fails.
+
+**Q310. Where do the per-character numbers live?** - Status: ANSWERED 2026-12-22 by the user, option 5 with their words again: no assuming, guessing or memory - review the manuals of every file, tool and process so the hair comes FROM the FROM image, onto every later card and into the stage 4 render; and the limits question is settled inside that work.
+What it is about: the capture needs two or three thresholds (colour distance, brightness band, minimum area), and they differ by hair colour; the papers set them from her own labelled hair.
+What is known: `user/default/` already holds per-character files (canvas sizes, checkpoint keywords, negative words).
+Why it matters: it decides whether a threshold change for one character can break another.
+Options:
+1. One shared file with defaults, per-character overrides in `user/default/hair/`.
+2. One file per character only, nothing shared.
+3. Numbers fixed in the code, tuned on yuri, not per character.
+
+**Q311. Is hair direction an answer or card-only?** - Status: OPEN
+What it is about: her hair is thrown outward in masses; direction (out, down, curling, the tips' way) can be measured (structure tensor — not explained yet) and can either be an answer with states or only drawn on the card.
+What is known: the words cannot hold a spread today; direction in words would be the only way the first pass could follow it.
+Why it matters: it decides whether the paint gets direction before the mask work is finished.
+Options:
+1. Direction is a measured answer, per mass, carried and said in the words.
+2. Direction is card-only, read by the eye.
+3. Direction is said only for the masses nearest her face.
+
+**Q312. At what resolution does the cut run?** - Status: OPEN
+What it is about: the paper runs its cut at 200 x 250 dots (pixels) for speed, then refines. Her thin thrown strands may vanish at that size.
+What is known: the working size here is long side 1536 (the picture size the run works at).
+Why it matters: it trades time against keeping her strands, and the matte can only recover what the cut keeps.
+Options:
+1. Run at the paper's small size, then matte at full size.
+2. Run at half the working size.
+3. Run at the working size and accept the time.
+
+**Q313. Where is the soft hair mask stored?** - Status: OPEN
+What it is about: marks (dots, rings, lines) can carry an outline on cards but not a soft alpha (a see-through mask).
+What is known: the cards carry marks; the record (the saved answer sheet) carries lines and marks; pictures live in the run folder.
+Why it matters: it decides what a later step or the job can read, and where the file sits.
+Options:
+1. A PNG beside the step's card, named for the step and dated by the run folder, with its path in the step's record line.
+2. In the harness models folder beside her points, like the masks there.
+3. No file; the outline marks only and the mask rebuilt when needed.

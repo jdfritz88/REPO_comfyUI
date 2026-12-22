@@ -199,7 +199,7 @@ class FreedomPhraseSlots:
 #
 # Join order (user, 2026-09-29, Q61 = 2 - action and scene before physical, for
 # every model; ComfyUI itself has no preferred order):
-#   front (checkpoint front text, e.g. CyberRealistic Pony's score tags) ->
+#   front (the checkpoint's starting words, e.g. CyberRealistic Pony's score tags) ->
 #   trigger (her code word, or Portrait Master's text) -> EVERYTHING ELSE -> PHYSICAL
 # Before 2026-09-29 it was trigger -> physical -> everything else.
 #
@@ -211,6 +211,12 @@ class FreedomPhraseSlots:
 PART_FILES = {
     "physical": _store("freedom_physical_slots.json"),
     "scene": _store("freedom_scene_slots.json"),
+    # STEP 7g Actions and poses (user, 2026-11-09, items 13-15 "clone 7f"; Q140 = 2): its own list, which
+    # started as a copy of every Scene prompt saved on 2026-11-09; after that the two lists are separate.
+    "actions": _store("freedom_actions_slots.json"),
+    # STEP 7f Don't-want Prompt (user, 2026-10-03): was STEP 8b, one text per art model; now a
+    # shelf like 7e. The old per-model texts stay in checkpoint_negative/ until they are moved.
+    "negative": _store("freedom_negative_slots.json"),
 }
 
 
@@ -263,7 +269,7 @@ def plain_nationality_mix(text):
     new = _MIX.sub(lambda m: "%s and %s" % (m.group(1).strip(), m.group(2).strip()), text)
     if new != text:
         logging.getLogger("freedom_prompt_slots").info(
-            "[Freedom] STEP 7d: Portrait Master's nationality mix written in plain words")
+            "[Freedom] STEP 7k: Portrait Master's nationality mix written in plain words")
     return new
 
 
@@ -290,14 +296,14 @@ class FreedomPromptParts:
             "optional": {
                 "front": ("STRING", {
                     "forceInput": True,
-                    "tooltip": "Page 1 text, wired from STEP 7c Summary Signal "
+                    "tooltip": "Page 1 text, wired from STEP 7e Summary Signal "
                                "(the model's own text, e.g. CyberRealistic Pony's "
                                "score tags, then your summary words). Goes first of all.",
                 }),
                 "trigger": ("STRING", {
                     "forceInput": True,
                     "tooltip": "Her trigger word (or Portrait Master's text), wired "
-                               "from STEP 5. Goes right after the front text.",
+                               "from STEP 5. Goes right after the model's starting words.",
                 }),
             },
         }
@@ -308,7 +314,7 @@ class FreedomPromptParts:
     CATEGORY = "Freedom"
     DESCRIPTION = ("Your positive prompt in two boxes - physical, and everything "
                    "else - each with its own saved shelf. Joined into the finished "
-                   "prompt in this order: STEP 7c Summary Signal, her trigger word, "
+                   "prompt in this order: STEP 7e Summary Signal, her trigger word, "
                    "everything else, physical.")
 
     def combine(self, physical="", everything_else="", trigger="", front="", **_shelf):
@@ -325,33 +331,62 @@ class FreedomPromptParts:
 #
 #   7d Scene Prompt                - the old EVERYTHING ELSE box, with its own shelf
 #   7e Physical Description Prompt - the old PHYSICAL box, with its own shelf
-#   7f FINAL COMBINED PROMPT       - read-only; shows what goes to the engine
+#   7g FINAL COMBINED PROMPT       - read-only; shows what goes to the engine (7f until 2026-10-03)
 #
 # Each prompt box has a green "Update the FINAL COMBINED PROMPT" button (page side).
 # A button writes that box's text into the final box's hidden "final_parts" field.
 # Nothing updates by itself.
 #
 # At Run the engine gets EXACTLY what the final box shows (user, Q = 1), in this
-# order (user): Summary Signal, her trigger word, Physical, Scene. In random-face
+# order (user): Positive Summary Signal, her trigger word, Physical, Scene. In random-face
 # mode Portrait Master invents its words at Run, so the final box holds a marker in
 # that spot and the words from STEP 5 go into it at Run.
 # FreedomPromptParts above stays so older workflows still open.
 # --------------------------------------------------------------------------- #
-FINAL_ORDER = ("front", "face", "physical", "scene")
+FINAL_ORDER = ("front", "face", "physical", "actions", "scene")
 PM_MARKER = "[Portrait Master's words - written at Run]"
+
+# The six orders of the three parts after the Positive Summary Signal (user, 2026-11-09, Q144 = 4: six
+# numbered buttons in 7k; Q139 = 1: the prompt starts on 1). Looks = Physical (Portrait Master's words in
+# random face), actions = 7g Actions and poses, camera = 7f Camera, framing, lighting, scene (kept together).
+ORDERS = {
+    1: ("physical", "actions", "scene"),
+    2: ("physical", "scene", "actions"),
+    3: ("actions", "physical", "scene"),
+    4: ("actions", "scene", "physical"),
+    5: ("scene", "physical", "actions"),
+    6: ("scene", "actions", "physical"),
+}
+ORDER_WORDS = {1: "looks, actions, camera", 2: "looks, camera, actions", 3: "actions, looks, camera",
+               4: "actions, camera, looks", 5: "camera, looks, actions", 6: "camera, actions, looks"}
+
+
+def order_number(parts):
+    """The order in use, 1-6. Saved as "order" in the final box's parts. The old blue button's
+    "scene_first" (Scene before Physical, 2026-10-02) is order 5; no order saved is order 1."""
+    o = (parts or {}).get("order")
+    if o == "scene_first":
+        return 5
+    try:
+        o = int(o)
+    except (TypeError, ValueError):
+        return 1
+    return o if o in ORDERS else 1
 
 
 class FreedomScenePrompt:
-    """STEP 7d - Scene Prompt: pose, action, scene, camera, light, style."""
+    """STEP 7f - Camera, framing, lighting, scene (named "Scene Prompt" until 2026-11-09, user items 13-15).
+    The class name stays, so saved workflows still open."""
 
     @classmethod
     def INPUT_TYPES(cls):
         required = {}
-        required.update(_shelf_inputs("scene", "scene texts", ""))
+        required.update(_shelf_inputs("scene", "camera, framing, lighting and scene texts", ""))
         required["scene"] = ("STRING", {
             "default": "", "multiline": True,
-            "tooltip": "SCENE - pose, action, scene, camera, lighting, style. Type here, "
-                       "then press the green button to put it in the FINAL COMBINED PROMPT.",
+            "tooltip": "CAMERA, FRAMING, LIGHTING, SCENE - the kind of shot, the camera angle, how much of the "
+                       "body is in the picture, the light, the place and the background. Type here, then press "
+                       "the green button to put it in the FINAL COMBINED PROMPT.",
         })
         return {"required": required}
 
@@ -359,14 +394,39 @@ class FreedomScenePrompt:
     RETURN_NAMES = ("scene",)
     FUNCTION = "run"
     CATEGORY = "Freedom"
-    DESCRIPTION = "STEP 7d Scene Prompt - pose, action, scene, camera, light, style, with its own shelf."
+    DESCRIPTION = "STEP 7f Camera, framing, lighting, scene - with its own shelf."
 
     def run(self, scene="", **_shelf):
         return (str(scene or ""),)
 
 
+class FreedomActionsPrompt:
+    """STEP 7g - Actions and poses (user, 2026-11-09: "clone 7f, clone becomes new 7g node"). A copy of the
+    Scene box with its own shelf (Q140 = 2) and its own hints chart (Q142 = 4)."""
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        required = {}
+        required.update(_shelf_inputs("actions", "actions and poses texts", ""))
+        required["actions"] = ("STRING", {
+            "default": "", "multiline": True,
+            "tooltip": "ACTIONS AND POSES - what the people are doing: the pose, the position, the gestures, "
+                       "the movement. Type here, then press the green button to put it in the FINAL COMBINED PROMPT.",
+        })
+        return {"required": required}
+
+    RETURN_TYPES = ("STRING",)
+    RETURN_NAMES = ("actions",)
+    FUNCTION = "run"
+    CATEGORY = "Freedom"
+    DESCRIPTION = "STEP 7g Actions and poses - what the people are doing, with its own shelf."
+
+    def run(self, actions="", **_shelf):
+        return (str(actions or ""),)
+
+
 class FreedomPhysicalPrompt:
-    """STEP 7e - Physical Description Prompt: body, face, hair, skin, clothing."""
+    """STEP 7h - Physical Description Prompt (7g until 2026-11-09): body, face, hair, skin, clothing."""
 
     @classmethod
     def INPUT_TYPES(cls):
@@ -383,62 +443,123 @@ class FreedomPhysicalPrompt:
     RETURN_NAMES = ("physical",)
     FUNCTION = "run"
     CATEGORY = "Freedom"
-    DESCRIPTION = "STEP 7e Physical Description Prompt - how she looks, with its own shelf."
+    DESCRIPTION = "STEP 7h Physical Description Prompt - how she looks, with its own shelf."
 
     def run(self, physical="", **_shelf):
         return (str(physical or ""),)
 
 
-def join_final(parts, face_live=""):
-    """The finished prompt from the final box's saved parts. The face part is the
-    marker in random-face mode; Portrait Master's words from the run replace it."""
+class FreedomNegativePrompt:
+    """STEP 7j - Don't-want Prompt (7i until 2026-11-09, 7h until 2026-10-30): what the picture must NOT have, with its own shelf
+    (user, 2026-10-03: was STEP 8b; moved into STEP 7 with the same package as 7e)."""
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        required = {}
+        required.update(_shelf_inputs("negative", "don't-want texts", ""))
+        required["negative"] = ("STRING", {
+            "default": "", "multiline": True,
+            "tooltip": "DON'T WANT - what the picture must not have. This box's text goes to "
+                       "the engine at Run as the don't-want (negative) prompt.",
+        })
+        return {"required": required}
+
+    RETURN_TYPES = ("STRING",)
+    RETURN_NAMES = ("negative",)
+    FUNCTION = "run"
+    CATEGORY = "Freedom"
+    DESCRIPTION = "STEP 7j Don't-want Prompt - what the picture must not have, with its own shelf."
+
+    def run(self, negative="", **_shelf):
+        return (str(negative or ""),)
+
+
+def join_final(parts, face_live="", order=None):
+    """The finished prompt from the final box's saved parts, in order 1-6 (order=None: the one saved in the
+    parts). The face part is the marker in random-face mode; Portrait Master's words from the run replace it."""
     out = []
-    # The blue button under the final box can put Scene before Physical (user, 2026-10-02).
-    order = FINAL_ORDER
-    if str((parts or {}).get("order") or "") == "scene_first":
-        order = ("front", "face", "scene", "physical")
+    # The six numbered buttons under the final box pick the order (user, 2026-11-09, Q144 = 4); before that the
+    # blue button could put Scene before Physical (2026-10-02), which is order 5.
+    order = ("front", "face") + ORDERS[order if order in ORDERS else order_number(parts)]
+    # Random face (user, 2026-10-06): Portrait Master's words ARE the Physical words - 7g's Physical
+    # part holds the marker, so the order switch moves them in front of or behind the Scene. Older
+    # saved layouts kept the marker in the face part or in the Positive Summary Signal part ("front"); for
+    # those the typed Physical words are still left out (user, 2026-10-03).
+    p = parts or {}
+    old_layout = (str(p.get("physical") or "").strip() != PM_MARKER
+                  and (str(p.get("face") or "").strip() == PM_MARKER or PM_MARKER in str(p.get("front") or "")))
     for key in order:
-        text = str((parts or {}).get(key) or "").strip()
-        if key == "face" and text == PM_MARKER:
-            text = plain_nationality_mix(str(face_live or "")).strip()
+        text = str(p.get(key) or "").strip()
+        if key == "physical" and old_layout:
+            continue
+        if PM_MARKER in text:
+            text = text.replace(PM_MARKER, plain_nationality_mix(str(face_live or "")).strip())
+            text = ", ".join(x for x in (y.strip() for y in text.split(",")) if x)   # no empty slot if no words
+        text = trim_commas(text)
         if text:
             out.append(text)
     return ", ".join(out)
 
 
+def trim_commas(text):
+    """A part without its own first and last commas, so the joiner's ", " is the only comma between two parts - no
+    ",," (user, 2026-11-11, Q168 = 1). The same rule as the page's joinParts in prompt_slots.js."""
+    return re.sub(r"^[\s,]+|[\s,]+$", "", str(text or ""))
+
+
 class FreedomFinalPrompt:
-    """STEP 7f - FINAL COMBINED PROMPT: read-only, filled by the green buttons."""
+    """STEP 7k - FINAL COMBINED PROMPT: read-only, filled by the green buttons (7j until 2026-11-09, 7i until
+    2026-10-30, 7h before)."""
 
     @classmethod
     def INPUT_TYPES(cls):
         return {
             "required": {
-                # Hidden on the page. JSON: {"front", "face", "physical", "scene"} as
-                # last put there by the green buttons.
+                # Hidden on the page. JSON: {"front", "face", "physical", "actions", "scene", "negfront",
+                # "negative", "order" (1-6), "all_orders" (true/false)} as last put there by the green buttons,
+                # the six order buttons and the tick box.
                 "final_parts": ("STRING", {"default": "{}", "multiline": True}),
             },
             "optional": {
                 "front": ("STRING", {"forceInput": True,
-                          "tooltip": "From STEP 7c Summary Signal (only checked, not used)."}),
+                          "tooltip": "From STEP 7e Positive Summary Signal (only checked, not used)."}),
                 "face_text": ("STRING", {"forceInput": True,
                               "tooltip": "From STEP 5: her trigger word, or Portrait Master's words. "
                                          "Portrait Master's words are used from here at Run."}),
                 "physical": ("STRING", {"forceInput": True,
-                             "tooltip": "From STEP 7e (only checked, not used)."}),
+                             "tooltip": "From STEP 7h Physical Description (only checked, not used)."}),
                 "scene": ("STRING", {"forceInput": True,
-                          "tooltip": "From STEP 7d (only checked, not used)."}),
+                          "tooltip": "From STEP 7f Camera, framing, lighting, scene (only checked, not used)."}),
+                "negative": ("STRING", {"forceInput": True,
+                             "tooltip": "From STEP 7j Don't-want Prompt (only checked, not used)."}),
+                "negfront": ("STRING", {"forceInput": True,
+                             "tooltip": "From STEP 7i Negative Summary Signal (only checked, not used)."}),
+                # last, so the older inputs keep their places (saved wires point at them by number)
+                "actions": ("STRING", {"forceInput": True,
+                            "tooltip": "From STEP 7g Actions and poses (only checked, not used)."}),
             },
         }
 
-    RETURN_TYPES = ("STRING",)
-    RETURN_NAMES = ("prompt",)
+    # "negative": the DON'T WANT section, as last put there by the Don't-want box's green button (user,
+    # 2026-10-03, answer 4: it has the same button package as the Scene and Physical boxes).
+    # "negfront": the Negative Summary Signal's part, as last put there by its green button; it goes in
+    # front of "negative" (user, 2026-10-30, Q36 = 1, Q42 = 1).
+    # Every output is a LIST (user, 2026-11-09, Q144 = 4): one item normally, or six - one per order - when the
+    # "make all six orders" tick box is ticked. ComfyUI then runs every box after this one once per item, with
+    # the same seed, so only the order differs. "order" says which order each item is (1-6), for STEP 11b.
+    RETURN_TYPES = ("STRING", "STRING", "INT")
+    RETURN_NAMES = ("prompt", "negative", "order")
+    OUTPUT_IS_LIST = (True, True, True)
     FUNCTION = "run"
     CATEGORY = "Freedom"
-    DESCRIPTION = ("STEP 7f FINAL COMBINED PROMPT. Read-only. Shows, and sends to the engine, "
-                   "the Summary Signal, her trigger word, Physical and Scene, as last put there "
-                   "by the green buttons.")
+    DESCRIPTION = ("STEP 7k FINAL COMBINED PROMPT. Read-only. Shows, and sends to the engine, "
+                   "the Positive Summary Signal, her trigger word, then Physical, Actions and poses, and Camera, "
+                   "framing, lighting, scene in the order picked with the six numbered buttons, and the don't-want "
+                   "words (the Negative Summary Signal, then the Don't-want box), as last put there "
+                   "by the green buttons. With the tick box on, one Run makes all six orders.")
 
-    def run(self, final_parts="{}", front="", face_text="", physical="", scene=""):
+    def run(self, final_parts="{}", front="", face_text="", physical="", scene="", negative=None, negfront=None,
+            actions=None):
         log = logging.getLogger("freedom_prompt_slots")
         try:
             parts = json.loads(final_parts or "{}")
@@ -446,22 +567,38 @@ class FreedomFinalPrompt:
             parts = {}
         if not isinstance(parts, dict):
             parts = {}
-        finished = join_final(parts, face_text)
+        orders = sorted(ORDERS) if parts.get("all_orders") is True else [order_number(parts)]
+        prompts = [join_final(parts, face_text, o) for o in orders]
+        finished = prompts[0]
         # Only a note in the log: option 1 sends the final box as it is, even when a
         # box has changed since its green button was last pressed.
-        # Her trigger word sits inside the Summary Signal part (after the model's text, since
-        # 2026-10-01) but is not part of the Summary Signal node's own text - leave it out here.
+        # Her trigger word sits inside the Positive Summary Signal part (after the model's text, since
+        # 2026-10-01) but is not part of the Positive Summary Signal node's own text - leave it out here.
         saved_front = str(parts.get("front") or "")
         trig = str(parts.get("trig") or "").strip()
         if trig:
             saved_front = ", ".join(x for x in (p.strip() for p in saved_front.replace(trig, "").split(", ")) if x)
-        saved = {"Summary Signal": saved_front, "Physical": parts.get("physical"), "Scene": parts.get("scene")}
-        stale = [name for name, live in (("Summary Signal", front), ("Physical", physical),
-                                         ("Scene", scene))
+        saved = {"Positive Summary Signal": saved_front, "Physical": parts.get("physical"),
+                 "Camera, framing, lighting, scene": parts.get("scene"), "Actions and poses": parts.get("actions"),
+                 "Don't-want": parts.get("negative"), "Negative Summary Signal": parts.get("negfront")}
+        checked = [("Positive Summary Signal", front), ("Physical", physical), ("Camera, framing, lighting, scene", scene)]
+        if actions is not None:
+            checked.append(("Actions and poses", actions))
+        if negative is not None:
+            checked.append(("Don't-want", negative))
+        if negfront is not None:
+            checked.append(("Negative Summary Signal", negfront))
+        stale = [name for name, live in checked
                  if str(live or "").strip().rstrip(",").strip() != str(saved[name] or "").strip().rstrip(",").strip()]
-        log.info("[Freedom] STEP 7f FINAL COMBINED PROMPT sent (%d characters)%s", len(finished),
+        # the don't-want words: the Negative Summary Signal first, then the Don't-want box (Q42 = 1)
+        finished_negative = ", ".join(x for x in (str(parts.get(k) or "").strip().strip(",").strip()
+                                                  for k in ("negfront", "negative")) if x)
+        log.info("[Freedom] STEP 7k FINAL COMBINED PROMPT sent (order%s %s, %d characters, don't-want %d characters)%s",
+                 "s" if len(orders) > 1 else "", ", ".join(str(o) for o in orders), len(finished), len(finished_negative),
                  ("; changed since its green button: " + ", ".join(stale)) if stale else "")
-        return {"ui": {"finished_prompt": [finished]}, "result": (finished,)}
+        return {"ui": {"finished_prompt": prompts, "finished_negative": [finished_negative],
+                       "finished_orders": orders},
+                "result": (prompts, [finished_negative] * len(orders), orders)}
 
 
 NODE_CLASS_MAPPINGS = {
@@ -469,15 +606,19 @@ NODE_CLASS_MAPPINGS = {
     "FreedomPhraseSlots": FreedomPhraseSlots,
     "FreedomPromptParts": FreedomPromptParts,
     "FreedomScenePrompt": FreedomScenePrompt,
+    "FreedomActionsPrompt": FreedomActionsPrompt,
     "FreedomPhysicalPrompt": FreedomPhysicalPrompt,
+    "FreedomNegativePrompt": FreedomNegativePrompt,
     "FreedomFinalPrompt": FreedomFinalPrompt,
 }
 NODE_DISPLAY_NAME_MAPPINGS = {
     "FreedomPromptSlots": "Freedom Prompt Slots",
     "FreedomPhraseSlots": "Freedom Phrase Slots",
     "FreedomPromptParts": "Freedom Prompt - physical + everything else",
-    "FreedomScenePrompt": "Scene Prompt",
+    "FreedomScenePrompt": "Camera, framing, lighting, scene",
+    "FreedomActionsPrompt": "Actions and poses",
     "FreedomPhysicalPrompt": "Physical Description Prompt",
+    "FreedomNegativePrompt": "Don't-want Prompt",
     "FreedomFinalPrompt": "FINAL COMBINED PROMPT",
 }
 
@@ -602,6 +743,10 @@ if _HAS_SERVER:
                                       "error": "slot " + str(slot) +
                                                " is empty - use Save as instead"})
         name = str(body.get("name", "")).strip()
+        # A rename on overwrite (an old preset getting its rf_/tf_ name) may not take another's name.
+        if name and any(j != slot - 1 and i["name"].strip().lower() == name.lower() for j, i in enumerate(items)):
+            return web.json_response({"ok": False,
+                                      "error": '"' + name + '" is already on this shelf - nothing was saved'})
         items[slot - 1] = {"name": name or items[slot - 1]["name"],
                            "text": str(body.get("text", ""))}
         _write(PART_FILES[kind], "items", items)
@@ -618,6 +763,11 @@ if _HAS_SERVER:
             return web.json_response({"ok": False,
                                       "error": "type a name in the name box first"})
         items = _read_parts(kind)
+        # No Save as duplicates (user, 2026-10-03): a name already on this shelf is refused.
+        if any(i["name"].strip().lower() == name.lower() for i in items):
+            return web.json_response({"ok": False,
+                                      "error": '"' + name + '" is already on this shelf - pick that one and '
+                                               "press Save (overwrite), or type a different name"})
         if len(items) >= MAX_PROMPT_SLOTS:
             return web.json_response({"ok": False,
                                       "error": "the shelf is full at " +

@@ -1,0 +1,11 @@
+{
+  "node": "KSampler",
+  "model": "realvisxlV50_v50Bakedvae_full_fp16.safetensors",
+  "values": {
+    "sampler_name": "dpmpp_2m",
+    "scheduler": "karras",
+    "steps": 50,
+    "cfg": 7.0
+  },
+  "_saved": "2026-10-03 23:56:35"
+}

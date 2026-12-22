@@ -1,0 +1,11 @@
+{
+  "node": "KSampler",
+  "model": "bigLust_v16.safetensors",
+  "values": {
+    "sampler_name": "dpmpp_2m_sde",
+    "scheduler": "sgm_uniform",
+    "steps": 50,
+    "cfg": 7.0
+  },
+  "_saved": "2026-10-03 23:56:35"
+}

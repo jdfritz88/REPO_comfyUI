@@ -68,11 +68,11 @@ class Panel {
       </div>
       <div class="ffc-k">Method 4 copies this photo's mouth / eyes / brows / gaze onto her face. Leave blank to use the by-hand dials on the node.</div>
 
-      <div class="ffc-h">HER REAL HAIR  (hair fixes on Methods 1 and 4)</div>
+      <div class="ffc-h">HER REAL HAIR  (hair repaint on Methods 1 and 4)</div>
       <div class="ffc-row">
         <input class="ffc-in hairref" placeholder="filename in ComfyUI/input - a clear photo of her real hairstyle">
       </div>
-      <div class="ffc-k">Methods 1 and 4 are face-only swaps and keep whatever hair was already in the pose picture. Their repaint and hair-transfer outputs use this photo to put her real hair on instead.</div>
+      <div class="ffc-k">Methods 1 and 4 are face-only swaps and keep whatever hair was already in the pose picture. Their hair-repaint outputs use this photo to put her real hair on instead.</div>
 
       <div class="ffc-h">INSTRUCTION  (Method 2 only)</div>
       <textarea class="ffc-ta instr" placeholder="e.g. Replace the woman's face and hair with the woman in images 2 and 3; keep the pose, clothes and background"></textarea>

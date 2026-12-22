@@ -92,36 +92,6 @@
         "121": {
           "filename_prefix": "britany_1_faceswap_hairrepaint"
         },
-        "122": {
-          "seed": 0,
-          "control_after_generate": "randomize",
-          "steps": 20,
-          "strength": 1.5,
-          "cfg": 1.5
-        },
-        "123": {
-          "seed": 0,
-          "control_after_generate": "randomize",
-          "steps": 20,
-          "cfg": 1.5,
-          "control_strength": 2.5,
-          "adapter_strength": 0.8
-        },
-        "125": {
-          "filename_prefix": "britany_1_faceswap_hairtransfer"
-        },
-        "150": {
-          "upscale_method": "lanczos",
-          "width": 832,
-          "height": 1216,
-          "crop": "center"
-        },
-        "151": {
-          "upscale_method": "lanczos",
-          "width": 832,
-          "height": 1216,
-          "crop": "center"
-        },
         "161": {
           "filename_prefix": "debug_hairmask_1"
         }

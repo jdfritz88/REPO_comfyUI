@@ -1,10 +1,19 @@
 # ==========================================
-# FREEDOM SYSTEM - ComfyUI "Preview & Pick" (no auto-save)
+# FREEDOM SYSTEM - ComfyUI "Preview & Pick"
 # save_pick.py
 # ==========================================
 #
-# Replaces the Save Image box. Pictures are NOT saved automatically.
-#   * They are held in ComfyUI's temp folder (cleared when ComfyUI restarts).
+# Replaces the Save Image box. Two kinds of saving:
+#   * AUTO-SAVE (the auto_save switch, on by default since 2026-09-24): every picture is
+#     copied to output/freedom_auto_save the moment it is made (output/freedom_archive until
+#     2026-11-02, when the user renamed the folders - Q51 = 1).
+#   * Your picks: the pictures you tick are saved to YOUR folder only when you press
+#     Save Image - that part is never automatic.
+# Since 2026-11-01 (user, Q46 = 1) every run records what auto-save really did
+# (LAST_RUN below, route /freedom/save/autosave_status); the desktop banner on STEP 11b
+# reads it, so a run started outside the page (a script, Claude) shows too, and the
+# phone shows the same line as the box's text after a run.
+#   * The pictures are held in ComfyUI's temp folder (cleared when ComfyUI restarts).
 #   * The panel shows every picture in the batch with a tick box.
 #   * One picture      -> a single "Save Image" button.
 #   * Two or more      -> tick the ones you want, "Save Selected Images".
@@ -29,6 +38,7 @@ import shutil
 import subprocess
 import sys
 import threading
+import time
 import uuid
 
 import numpy as np
@@ -40,6 +50,8 @@ from aiohttp import web
 from comfy.cli_args import args
 from server import PromptServer
 
+from . import ratings   # picture ratings and where each picture came from (user, 2026-11-09, part A)
+
 HOLD_SUB = "freedom_hold"
 SETTINGS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "freedom_save_settings.json")
 
@@ -48,7 +60,7 @@ SETTINGS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "freedo
 # default save folder (used only when the node's widget is empty)
 # --------------------------------------------------------------------------
 def _default_folder():
-    return os.path.join(folder_paths.get_output_directory(), "freedom")
+    return os.path.join(folder_paths.get_output_directory(), "freedom_manual_save")   # "freedom" until 2026-11-02 (Q51 = 1)
 
 
 def load_settings():
@@ -121,7 +133,10 @@ def _links_get(fn):
 
 def _inside(path, folder):
     path, folder = os.path.abspath(path), os.path.abspath(folder)
-    return os.path.commonpath([path, folder]) == folder
+    try:
+        return os.path.commonpath([path, folder]) == folder
+    except ValueError:                   # another drive (C: against F:) - certainly not inside
+        return False
 
 
 def _recycle(path):
@@ -157,6 +172,20 @@ def _resolve_folder(folder):
     return os.path.abspath(folder.replace("/", os.sep))
 
 
+# Both save folders - Save Image's and auto-save's - must be inside ComfyUI's output folder
+# (REPO_comfyUI\output; user, 2026-11-04, Q79 = 1: "this goes for manual save and auto save").
+def _output_dir():
+    return os.path.abspath(folder_paths.get_output_directory())
+
+
+def _outside_output(folder):
+    return not _inside(folder, _output_dir())
+
+
+def _outside_msg(folder, first="Not changed"):
+    return ("%s: %s is outside %s. Save folders must be inside that folder." % (first, folder, _output_dir()))
+
+
 def _next_name(folder, base):
     """freedom_00001_.png style, continuing from whatever is already there."""
     pat = re.compile("^" + re.escape(base) + r"_(\d{5})_\.png$", re.IGNORECASE)
@@ -177,7 +206,7 @@ def _next_name(folder, base):
 # Exactly what ComfyUI's own SaveImage did in the old AUTO-SAVE box with
 # filename_prefix "freedom_archive/img" (nodes.py SaveImage.save_images): same
 # folder, same img_NNNNN_.png counter, same metadata, compress level 4.
-ARCHIVE_PREFIX = "freedom_archive/img"
+ARCHIVE_PREFIX = "freedom_auto_save/img"          # "freedom_archive/img" until 2026-11-02 (user renamed the folder, Q51 = 1)
 
 
 def _archive(images, prompt=None, extra_pnginfo=None, prefix=ARCHIVE_PREFIX):
@@ -209,6 +238,9 @@ def _archive(images, prompt=None, extra_pnginfo=None, prefix=ARCHIVE_PREFIX):
 # --------------------------------------------------------------------------
 # the node
 # --------------------------------------------------------------------------
+_RUN_SO_FAR = {"key": None, "made": 0, "archived": []}   # the Run this box is in, across its six-order calls
+
+
 class FreedomPreviewPick:
     """Shows the batch, lets you pick which pictures to save. Nothing is saved
     until you click. The save folder is stored in this node, so it travels
@@ -223,9 +255,9 @@ class FreedomPreviewPick:
                 "save_folder": ("STRING", {
                     "default": _default_folder(),
                     "multiline": False,
-                    "tooltip": "Where 'Save Image' writes to. Use the "
-                               "'Set User Save Folder' button, or type a path. "
-                               "Saved inside the workflow.",
+                    "tooltip": "Where 'Save Image' writes to - a folder inside "
+                               "ComfyUI's output folder. Use the 'Set User Save "
+                               "Folder' button. Saved inside the workflow.",
                 }),
             },
             # Folded in from the separate AUTO-SAVE (SaveImage) box, 2026-09-24:
@@ -245,9 +277,15 @@ class FreedomPreviewPick:
                 "archive_prefix": ("STRING", {
                     "default": ARCHIVE_PREFIX,
                     "tooltip": "Where auto-save writes, inside ComfyUI's output "
-                               "folder. 'freedom_archive/img' = output/freedom_archive/"
-                               "img_NNNNN_.png (the old AUTO-SAVE box's setting).",
+                               "folder. 'freedom_auto_save/img' = output/freedom_auto_save/"
+                               "img_NNNNN_.png.",
                 }),
+                # Which prompt order (1-6) made these pictures, from STEP 7k (user, 2026-11-09, Q144 = 4: "make
+                # sure the flow knows where it came from"). With 7k's "make all six orders" tick box on, this box
+                # runs once per order, and each picture shows its order number.
+                "order": ("INT", {"forceInput": True,
+                                  "tooltip": "From STEP 7k FINAL COMBINED PROMPT: which of the six prompt orders "
+                                             "made these pictures."}),
             },
             "hidden": {"prompt": "PROMPT", "extra_pnginfo": "EXTRA_PNGINFO"},
         }
@@ -262,7 +300,7 @@ class FreedomPreviewPick:
 
     def hold(self, images, filename_prefix="freedom", save_folder="",
              prompt=None, extra_pnginfo=None, auto_save=True,
-             archive_prefix=None):
+             archive_prefix=None, order=None):
         archived = (_archive(images, prompt, extra_pnginfo,
                              (archive_prefix or "").strip() or ARCHIVE_PREFIX)
                     if auto_save else [])
@@ -288,9 +326,22 @@ class FreedomPreviewPick:
                 a = archived[i]
                 _links_update(fn, archive=os.path.join(folder_paths.get_output_directory(),
                                                        a["subfolder"], a["filename"]))
+        # where these pictures came from (model, prompt order, LoRAs), for the viewer's ratings and STEP 11c
+        ratings.record_pictures(prompt, files, archived, order)
         folder = _resolve_folder(save_folder)
         # keep the last-used folder as the default for brand-new nodes
         save_settings({"folder": folder})
+        # With STEP 7k's "make all six orders" tick box on (user, 2026-11-09), ComfyUI runs this box once per order
+        # in ONE Run. ComfyUI hands every one of those calls the same job object (the hidden "prompt"), so the
+        # "last run" line counts the whole Run, not only the last order's pictures (it said "1 of 1" for 6 kept).
+        key = id(prompt) if prompt is not None else None
+        if key is not None and key == _RUN_SO_FAR["key"]:
+            _RUN_SO_FAR["made"] += len(images)
+            _RUN_SO_FAR["archived"] += list(archived)
+        else:
+            _RUN_SO_FAR.update(key=key, made=len(images), archived=list(archived))
+        line = _record_last_run(bool(auto_save), _RUN_SO_FAR["made"], _RUN_SO_FAR["archived"],
+                                (archive_prefix or "").strip() or ARCHIVE_PREFIX)
         # "images" is ComfyUI's OWN key for preview pictures, and every client
         # understands it: the desktop page, the phone, and a raw API call reading
         # /history. "freedom_files" is ours, and only this package's JavaScript can
@@ -301,11 +352,56 @@ class FreedomPreviewPick:
         # pictures existed. Emitting both fixes that without changing the desktop
         # picker, which keeps reading "freedom_files" exactly as before.
         return {"ui": {"images": files,
+                       # the phone shows a box's "text" under its pictures (user, 2026-11-01)
+                       "text": [line],
                        "freedom_files": files,
                        "freedom_folder": [folder],
                        "freedom_prefix": [_clean_prefix(filename_prefix)],
-                       "freedom_archived": archived},
+                       "freedom_archived": archived,
+                       # one entry per picture, like freedom_files, so the lists still line up when ComfyUI puts
+                       # the six orders' runs together (None = the order was not wired in)
+                       "freedom_order": [order] * len(files)},
                 "result": (images,)}
+
+
+# --------------------------------------------------------------------------
+# what auto-save really did at the last run (user, 2026-11-01, Q46 = 1)
+# --------------------------------------------------------------------------
+# Kept in user/default/freedom_autosave_last.json so it survives a restart. A job sent
+# by a script never reaches the user's page as a live message, so the page asks here.
+LAST_RUN_FILE = os.path.join(folder_paths.get_user_directory(), "default", "freedom_autosave_last.json")
+
+
+def _record_last_run(auto_save, made, archived, prefix):
+    when = time.strftime("%Y-%m-%d %H:%M:%S")
+    kept = len(archived)
+    if auto_save:
+        sub = os.path.dirname(prefix.replace("\\", "/"))
+        where = "output/" + sub if sub else "output"
+        line = "Last run %s: auto-save was ON - %d of %d picture%s kept in %s." % (
+            when, kept, made, "" if made == 1 else "s", where)
+    else:
+        line = ("Last run %s: auto-save was OFF - none of the %d picture%s kept; only the ones you "
+                "save with Save Image are kept." % (when, made, "" if made == 1 else "s"))
+    data = {"when": when, "auto_save": auto_save, "made": made, "kept": kept,
+            "files": [a.get("filename") for a in archived], "line": line}
+    try:
+        tmp = LAST_RUN_FILE + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(data, f, indent=2)
+        os.replace(tmp, LAST_RUN_FILE)
+    except Exception as e:                       # reported, never guessed around
+        logging.getLogger("freedom_save").warning("[Freedom] Preview & Pick: could not record the last run (%s)", e)
+    logging.getLogger("freedom_save").info("[Freedom] Preview & Pick: %s", line)
+    return line
+
+
+def last_run():
+    try:
+        with open(LAST_RUN_FILE, encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return None
 
 
 # --------------------------------------------------------------------------
@@ -314,10 +410,16 @@ class FreedomPreviewPick:
 routes = PromptServer.instance.routes
 
 
+@routes.get("/freedom/save/autosave_status")
+async def api_autosave_status(request):
+    return web.json_response({"ok": True, "last": last_run()})
+
+
 @routes.get("/freedom/save/settings")
 async def api_settings_get(request):
     s = load_settings()
-    return web.json_response({"folder": s["folder"], "exists": os.path.isdir(s["folder"])})
+    return web.json_response({"folder": s["folder"], "exists": os.path.isdir(s["folder"]),
+                              "output": _output_dir()})
 
 
 _PICKER = (
@@ -347,18 +449,27 @@ async def api_browse(request):
         body = await request.json()
     except Exception:
         body = {}
+    kind = body.get("kind") or "user"            # "user" = Save Image's folder, "auto" = auto-save's
     initial = _resolve_folder(body.get("folder", ""))
+    if _outside_output(initial):
+        initial = _output_dir()
     loop = asyncio.get_event_loop()
     chosen, err = await loop.run_in_executor(None, _run_picker, initial)
     if not chosen:
         return web.json_response({"ok": False, "cancelled": True, "error": err})
     chosen = os.path.abspath(chosen.replace("/", os.sep))
+    if _outside_output(chosen):
+        return web.json_response({"ok": False, "outside": True, "error": _outside_msg(chosen)})
     try:
         os.makedirs(chosen, exist_ok=True)
     except Exception as exc:
         return web.json_response({"ok": False, "error": "cannot create folder: " + str(exc)})
-    save_settings({"folder": chosen})
-    return web.json_response({"ok": True, "folder": chosen})
+    sub = os.path.relpath(chosen, _output_dir()).replace(os.sep, "/")
+    if sub == ".":
+        sub = ""
+    if kind == "user":
+        save_settings({"folder": chosen})
+    return web.json_response({"ok": True, "folder": chosen, "sub": sub})
 
 
 @routes.post("/freedom/save/open")
@@ -393,7 +504,7 @@ async def api_open_folder_get(request):
     to climb out of it - this opens a window on the host machine, so it must
     not be steerable to anywhere on disk.
     """
-    sub = (request.query.get("sub") or "freedom_archive").strip().strip('"')
+    sub = (request.query.get("sub") or "freedom_auto_save").strip().strip('"')
     out_root = os.path.abspath(folder_paths.get_output_directory())
     folder = os.path.abspath(os.path.join(out_root, sub.replace("/", os.sep)))
     if os.path.commonpath([out_root, folder]) != out_root:
@@ -427,6 +538,9 @@ async def api_pick(request):
         folder = os.path.join(folder, sub.replace("/", os.sep))
     else:
         base = prefix
+    if _outside_output(folder):
+        return web.json_response({"ok": False, "errors": [_outside_msg(folder, "Not saved") + " Use Set User Save Folder."],
+                                  "folder": folder})
     try:
         os.makedirs(folder, exist_ok=True)
     except Exception as exc:
@@ -490,5 +604,8 @@ async def api_delete(request):
     return web.json_response({"ok": not errors, "removed": removed, "missing": missing, "errors": errors})
 
 
-NODE_CLASS_MAPPINGS = {"FreedomPreviewPick": FreedomPreviewPick}
-NODE_DISPLAY_NAME_MAPPINGS = {"FreedomPreviewPick": "Freedom: Preview & Pick (no auto-save)"}
+ratings.add_routes(routes, web)
+
+NODE_CLASS_MAPPINGS = {"FreedomPreviewPick": FreedomPreviewPick, "FreedomPictureScore": ratings.FreedomPictureScore}
+NODE_DISPLAY_NAME_MAPPINGS = {"FreedomPreviewPick": "Freedom: Preview & Pick",
+                              "FreedomPictureScore": "Freedom: Score - your picture ratings"}

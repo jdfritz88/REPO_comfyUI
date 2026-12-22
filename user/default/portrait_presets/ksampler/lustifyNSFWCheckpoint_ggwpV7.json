@@ -1,0 +1,11 @@
+{
+  "node": "KSampler",
+  "model": "lustifyNSFWCheckpoint_ggwpV7.safetensors",
+  "values": {
+    "sampler_name": "dpmpp_2m_sde",
+    "scheduler": "karras",
+    "steps": 35,
+    "cfg": 3.5
+  },
+  "_saved": "2026-10-03 23:56:35"
+}

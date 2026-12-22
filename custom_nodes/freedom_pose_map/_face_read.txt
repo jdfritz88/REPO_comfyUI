@@ -1,0 +1,83 @@
+def face_read(rgb, alpha, q=None, sure=None):
+    """The face or the head, on a crop of its own, enlarged (the user's step 2a split, 2026-12-10). A drawing is read
+    with the anime head and face finders, a photo with the photo face finder; the finders' points are put back on the
+    picture. A turned-away head still gets its head box, so the crop and the skeleton work, and only the face points are
+    missing. Returns None when neither a face nor a head is found."""
+    import cv2
+    h, w = rgb.shape[:2]
+    rows = np.nonzero((alpha > 128).any(1))[0]
+    if not len(rows):
+        return None
+    top, bottom = int(rows.min()), int(rows.max())
+    drawing = looks_like_drawing(rgb)
+    head = head_box(rgb)
+
+    if drawing:
+        if head:
+            m = 0.25 * max(head[2] - head[0], head[3] - head[1])
+            box = (int(max(0, head[0] - m)), int(max(0, head[1] - m)),
+                   int(min(w, head[2] + m)), int(min(h, head[3] + m)))
+        else:
+            box = (0, top, w, int(top + 0.55 * (bottom - top)))
+        got = _anime_face(rgb, box, w, h)
+        if got:
+            got["mode"] = "drawing"
+            got["head"] = head
+            return got
+        if head:                                    # a head without a visible face: the crop and the skeleton still work
+            return {"mode": "head", "head": head, "eyes": None, "score": head[4]}
+        return None
+
+    app = _face_app()
+    faces = app.get(np.ascontiguousarray(cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR)))
+    found = bool(faces)
+    if found:
+        f = max(faces, key=lambda g: (g.bbox[2] - g.bbox[0]) * (g.bbox[3] - g.bbox[1]))
+        bx0, by0, bx1, by1 = [float(v) for v in f.bbox]
+    elif head:
+        bx0, by0, bx1, by1 = head[:4]
+    elif q is not None and sure is not None and sure(36) and sure(45) and \
+            abs(float(q[36, 0]) - float(q[45, 0])) < 0.35 * h:
+        ex = (float(q[36, 0]) + float(q[45, 0])) / 2.0
+        ey = (float(q[36, 1]) + float(q[45, 1])) / 2.0
+        e = max(abs(float(q[36, 0]) - float(q[45, 0])), 12.0)
+        bx0, bx1 = ex - 2.2 * e, ex + 2.2 * e
+        by0, by1 = ey - 1.8 * e, ey + 2.0 * e
+    else:
+        bx0, bx1 = 0.0, float(w)
+        by0, by1 = float(top), float(top + 0.65 * (bottom - top))
+    bw, bh = max(bx1 - bx0, 1.0), max(by1 - by0, 1.0)
+    m = max(0.8 * max(bw, bh), 100.0)
+    box = (int(max(0, bx0 - m)), int(max(0, by0 - 0.8 * m)),
+           int(min(w, bx1 + m)), int(min(h, by1 + m)))
+    got = _face_at(app, rgb, box)
+    if got is None or got[1] < 0.15:
+        for b in ((0, top, w, int(top + 0.75 * (bottom - top))), (0, 0, w, h)):
+            got = _face_at(app, rgb, b)
+            if got and got[1] >= 0.15:
+                break
+    if got is None or got[1] < 0.15:
+        if head:
+            return {"mode": "head", "head": head, "eyes": None, "score": head[4]}
+        return None
+    p, score = got
+    eyes_l, eyes_r = p[33:43].mean(0), p[87:97].mean(0)
+    mouth = p[55:71].mean(0)
+    nose = p[73:87][int(np.argmax(p[73:87, 1]))]
+    fw = float(np.hypot(*(eyes_l - eyes_r)))
+    if fw < 6:
+        return {"mode": "head", "head": head, "eyes": None, "score": score} if head else None
+    out_left, out_right = float(p[0:33, 0].min()), float(p[0:33, 0].max())
+    far = "picture right" if (eyes_l[0] - out_left) < (out_right - eyes_r[0]) else "picture left"
+    side = "picture left" if nose[0] - mouth[0] < 0 else "picture right"
+    skin = _face_skin(rgb, alpha)
+    xa = int(max(0, min(eyes_l[0], eyes_r[0]) - 0.6 * fw))
+    xb = int(min(w, max(eyes_l[0], eyes_r[0]) + 0.6 * fw))
+    ya = int(max(0, min(eyes_l[1], eyes_r[1]) - 0.6 * fw))
+    yb = int(min(h, max(eyes_l[1], eyes_r[1], mouth[1]) + 0.6 * fw))
+    part = rgb[ya:yb, xa:xb]
+    near_skin = float((np.sqrt(((part - skin) ** 2).sum(2)) < 40).mean()) if part.size else 1.0
+    return {"mode": "photo", "score": score, "eyes": (tuple(eyes_l), tuple(eyes_r)), "nose": tuple(nose),
+            "mouth": tuple(mouth), "far_eye": far, "nose_side": side, "turn": float((nose[0] - mouth[0]) / fw),
+            "fw": fw, "skin": near_skin, "box": (xa, ya, xb, yb), "head": head,
+            "outline": [tuple(v) for v in p[0:33]]}

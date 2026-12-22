@@ -1,0 +1,526 @@
+{
+"note": [
+700,
+2800
+],
+"templates": [
+650,
+780
+],
+"prompt_start": [
+700,
+221
+],
+"girl_Monika": [
+650,
+230
+],
+"girl_Sayori": [
+650,
+230
+],
+"girl_Natsuki": [
+650,
+230
+],
+"girl_Yuri": [
+650,
+230
+],
+"prompt_end": [
+800,
+330
+],
+"expression": [
+750,
+221
+],
+"face_words": [
+900,
+221
+],
+"look_extra": [
+950,
+230
+],
+"scene_end": [
+750,
+280
+],
+"clothes_Monika": [
+650,
+230
+],
+"clothes_Sayori": [
+650,
+230
+],
+"clothes_Natsuki": [
+650,
+230
+],
+"clothes_Yuri": [
+650,
+230
+],
+"clothes_end": [
+750,
+330
+],
+"look": [
+600,
+730
+],
+"join1": [
+600,
+230
+],
+"join2": [
+600,
+230
+],
+"expr_fill": [
+600,
+341
+],
+"join3": [
+600,
+230
+],
+"join4": [
+600,
+230
+],
+"join5": [
+750,
+230
+],
+"unet": [
+750,
+148
+],
+"clip": [
+600,
+231
+],
+"vae": [
+600,
+130
+],
+"lora_stack": [
+750,
+3707
+],
+"shift": [
+650,
+190
+],
+"cfgnorm": [
+600,
+190
+],
+"lora_stack2": [
+750,
+1780
+],
+"shift2": [
+600,
+190
+],
+"cfgnorm2": [
+600,
+190
+],
+"scale_in": [
+650,
+130
+],
+"bg_model": [
+750,
+130
+],
+"outline_mask": [
+600,
+130
+],
+"outline": [
+750,
+180
+],
+"outline_scale": [
+600,
+130
+],
+"enc_pos": [
+650,
+230
+],
+"enc_neg": [
+700,
+301
+],
+"ref_pos": [
+650,
+198
+],
+"ref_neg": [
+650,
+198
+],
+"encode": [
+600,
+130
+],
+"noise": [
+600,
+192
+],
+"guider": [
+600,
+230
+],
+"sampler_select": [
+600,
+130
+],
+"scheduler": [
+600,
+230
+],
+"first_sigma": [
+950,
+180
+],
+"sampler": [
+600,
+230
+],
+"decode": [
+600,
+130
+],
+"scale2": [
+600,
+130
+],
+"enc2_pos": [
+650,
+230
+],
+"enc2_neg": [
+600,
+301
+],
+"ref2_pos": [
+650,
+198
+],
+"ref2_neg": [
+650,
+198
+],
+"encode2": [
+600,
+130
+],
+"sampler2": [
+650,
+530
+],
+"decode2": [
+600,
+130
+],
+"scale_out": [
+600,
+249
+],
+"bg_mask": [
+600,
+130
+],
+"bg_invert": [
+600,
+130
+],
+"bg_join": [
+600,
+130
+],
+"gate_pc": [
+800,
+180
+],
+"save": [
+600,
+730
+],
+"join6": [
+600,
+230
+],
+"scene_clothes_end": [
+800,
+330
+],
+"scene_clothes_mask": [
+750,
+330
+],
+"scene_composite": [
+750,
+280
+],
+"scene_decode": [
+600,
+130
+],
+"scene_decode2": [
+600,
+130
+],
+"scene_enc2_neg": [
+600,
+301
+],
+"scene_enc2_pos": [
+700,
+280
+],
+"scene_enc_neg": [
+600,
+301
+],
+"scene_enc_pos": [
+600,
+280
+],
+"scene_encode": [
+600,
+130
+],
+"scene_encode2": [
+600,
+130
+],
+"scene_expr": [
+700,
+341
+],
+"scene_face_crop": [
+650,
+353
+],
+"scene_face_decode": [
+600,
+130
+],
+"scene_face_encode": [
+600,
+130
+],
+"scene_face_fill": [
+600,
+341
+],
+"scene_face_neg": [
+600,
+301
+],
+"scene_face_noise_mask": [
+600,
+130
+],
+"scene_face_paste": [
+600,
+230
+],
+"scene_face_pos": [
+1000,
+280
+],
+"scene_face_ref_neg": [
+650,
+198
+],
+"scene_face_ref_pos": [
+650,
+198
+],
+"scene_face_sampler": [
+800,
+530
+],
+"scene_face_stage": [
+1000,
+380
+],
+"scene_face_words": [
+950,
+230
+],
+"scene_first_sigma2": [
+850,
+180
+],
+"scene_gate": [
+700,
+180
+],
+"scene_guider": [
+600,
+230
+],
+"scene_guider2": [
+600,
+230
+],
+"scene_join1": [
+600,
+230
+],
+"scene_join2": [
+600,
+230
+],
+"scene_join3": [
+600,
+230
+],
+"scene_join4": [
+600,
+230
+],
+"scene_join5": [
+600,
+230
+],
+"scene_join6": [
+600,
+230
+],
+"scene_join7": [
+600,
+230
+],
+"scene_keep": [
+1000,
+530
+],
+"scene_look": [
+700,
+530
+],
+"scene_noise_mask": [
+600,
+130
+],
+"scene_outline": [
+600,
+180
+],
+"scene_outline_mask": [
+600,
+130
+],
+"scene_outline_scale": [
+600,
+130
+],
+"scene_pose": [
+850,
+430
+],
+"scene_ref2_neg": [
+650,
+198
+],
+"scene_ref2_pos": [
+650,
+198
+],
+"scene_ref_neg": [
+650,
+198
+],
+"scene_ref_pos": [
+650,
+198
+],
+"scene_sampler": [
+600,
+280
+],
+"scene_sampler2": [
+600,
+280
+],
+"scene_save": [
+750,
+630
+],
+"scene_scale2": [
+600,
+130
+],
+"scene_scale_in": [
+600,
+130
+],
+"scene_scale_out": [
+600,
+249
+],
+"scene_scheduler2": [
+600,
+230
+],
+"scene_ear_stage": [
+1000,
+380
+],
+"scene_face_extra": [
+1000,
+530
+],
+"scene_ear_crop": [
+750,
+450
+],
+"scene_ear_pos": [
+1000,
+280
+],
+"scene_ear_neg": [
+600,
+301
+],
+"scene_ear_ref_pos": [
+650,
+198
+],
+"scene_ear_ref_neg": [
+650,
+198
+],
+"scene_ear_encode": [
+600,
+130
+],
+"scene_ear_noise_mask": [
+600,
+130
+],
+"scene_ear_sampler": [
+800,
+530
+],
+"scene_ear_decode": [
+600,
+130
+],
+"scene_ear_paste": [
+700,
+230
+]
+}

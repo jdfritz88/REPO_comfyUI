@@ -117,10 +117,10 @@ function combined(shelf, stack) {
   return t;
 }
 
-// "STEP 3b  -  Face Shelf  -  Pick a face!" -> { step: "3b", name: "Face Shelf" }
+// "3b  -  Face Shelf  -  Pick a face!" (older workflows: "STEP 3b  -  ...") -> { step: "3b", name: "Face Shelf" }
 function fromTitle(node, fallbackName) {
   const parts = String(node?.title ?? "").split(/\s+-\s+/);
-  const m = /^STEP\s+(\S+)$/i.exec(parts[0]?.trim() ?? "");
+  const m = /^(?:STEP\s+)?(\d{1,2}[a-z]*)$/i.exec(parts[0]?.trim() ?? "");
   if (!m) return { step: "", name: fallbackName };
   return { step: m[1], name: parts[1]?.trim() || fallbackName };
 }

@@ -1,0 +1,24 @@
+def _face_at(app, rgb, box):
+    """The face points on one enlarged crop, put back on the picture's own pixels. Two scales are tried, because the
+    finder misses on one and sees on another."""
+    import cv2
+    x0, y0, x1, y1 = box
+    crop = np.ascontiguousarray(rgb[y0:y1, x0:x1])
+    if crop.size == 0:
+        return None
+    hit = None
+    for target in (512.0, 768.0):
+        z = max(target / max(crop.shape[:2]), 1.0)
+        big = cv2.resize(crop, None, fx=z, fy=z, interpolation=cv2.INTER_CUBIC)
+        faces = app.get(cv2.cvtColor(big, cv2.COLOR_RGB2BGR))
+        if faces:
+            hit = (faces, z)
+            break
+    if hit is None:
+        return None
+    faces, z = hit
+    f = max(faces, key=lambda g: (g.bbox[2] - g.bbox[0]) * (g.bbox[3] - g.bbox[1]))
+    p = np.asarray(f.landmark_2d_106, np.float64).copy()
+    p[:, 0] = p[:, 0] / z + x0
+    p[:, 1] = p[:, 1] / z + y0
+    return p, float(f.det_score)

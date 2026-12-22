@@ -137,6 +137,14 @@ def _base_from_layout(tensors, keys):
         return "SD3"
     if _any(keys, "transformer_blocks.") and _any(keys, "img_mod"):
         return "Qwen-Image"
+    # A Qwen-Image / Qwen-Image-Edit LoRA carries no img_mod layers, only the block's attention and its two
+    # feed-forward layers, img_mlp and txt_mlp (the names in ComfyUI's own comfy/ldm/qwen_image/model.py).
+    # Flux's own format has img_mlp too, but inside double_blocks (caught above); a Flux LoRA in the diffusers
+    # format has single_transformer_blocks and ff.net instead. Measured 2026-11-16 on Anything2Real 2601 A and the
+    # 2511 Lightning LoRA (both on Civitai as base model "Qwen").
+    if _any(keys, "transformer_blocks.") and _any(keys, "img_mlp", "txt_mlp") \
+            and not _any(keys, "single_transformer_blocks"):
+        return "Qwen-Image"
     # UNet families: the cross-attention width tells them apart
     for k in keys:
         if "attn2.to_k" in k or "attn2_to_k" in k:
@@ -203,6 +211,11 @@ def classify_safetensors(tensors, meta, size_bytes):
     # ---- VAE ----------------------------------------------------------------
     if has_vae or (_any(keys, "decoder.", "encoder.") and _any(keys, "quant_conv", "post_quant_conv")):
         return "vae", "unknown", notes
+    # The Wan / Qwen-Image picture decoder layout (no quant_conv): decoder.upsamples + decoder.head (2026-11-19,
+    # read from qwen_image_2.1_vae_bf16, whose own label is modelspec.architecture "qwen_image_2.1_vae").
+    if _any(keys, "decoder.upsamples.", "decoder.head.") and _any(keys, "encoder.downsamples.", "encoder.head."):
+        base = "Qwen-Image" if "qwen" in arch else ("Wan" if "wan" in arch else "unknown")
+        return "vae", base, notes
 
     # ---- Embedding (textual inversion) --------------------------------------
     if "emb_params" in keys or ("clip_l" in keys and "clip_g" in keys) or (len(keys) <= 3 and size_bytes < 4 * 1024 * 1024):
@@ -214,6 +227,12 @@ def classify_safetensors(tensors, meta, size_bytes):
         return "upscale_models", "any", notes
 
     # ---- CLIP vision / text encoders ----------------------------------------
+    # A language model used as the word-reader (Qwen-VL for Qwen-Image, Qwen3 for Z-Image ...): its layers +
+    # word table. Checked before "visual." because Qwen-VL also carries a picture part (2026-11-19, read from
+    # qwen3vl_8b_int8_convrot: model.layers 900 tensors, model.visual 351, model.embed_tokens).
+    if _any(keys, "model.embed_tokens.") and _any(keys, "model.layers."):
+        notes.append("A language model used as a word-reader (text encoder) - goes in text_encoders.")
+        return "clip", "any", notes
     if _any(keys, "vision_model.", "visual."):
         return "clip_vision", "any", notes
     if _any(keys, "text_model.", "transformer.resblocks", "encoder.block."):

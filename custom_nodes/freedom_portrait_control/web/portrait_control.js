@@ -31,11 +31,12 @@ const CONTROL_NODE = "FreedomPortraitUserPreset";
 const TRAINED_FACE_NODE = "FreedomFaceShelf";
 const TRAINED_FACE_SCOPE = "trained_face";
 
-// Every preset saved from here on says where it was born. Portrait Master's are
-// named pm_something, the trained face's tl_something. The prefix goes on at
+// Every preset saved from here on says where it was born. Portrait Master's (random face)
+// are named rf_something, the trained face's tf_something (user, 2026-10-03: "random face
+// prefix should be rf and trained face should be tf"; was pm_ / tl_). The prefix goes on at
 // "Save as" only: a preset that already exists keeps the name it has, because the
 // prefixes start from now. Typing the prefix yourself does not double it.
-const prefixFor = (scope) => (scope === TRAINED_FACE_SCOPE ? "tl_" : "pm_");
+const prefixFor = (scope) => (scope === TRAINED_FACE_SCOPE ? "tf_" : "rf_");
 function withPrefix(scope, name) {
   const p = prefixFor(scope);
   const clean = String(name || "").trim();
@@ -75,9 +76,10 @@ function zWantsOn(z, cls) {
 // The per-node choices now live as REAL dropdowns on node 4b, so every client sends
 // them. The controls below are ordinary <select> elements that read and write those
 // widgets, which is why the phone gets the same choices the PC has.
+// 4c and 4d swapped 2026-11-03 (user, Q76 = 1) - see __init__.py STEP_OF and migrateOldPair below.
 const STEP_OF = {
-  PortraitMasterBaseCharacter: "n4c",
-  PortraitMasterFaceGenerator: "n4d",
+  PortraitMasterBaseCharacter: "n4d",
+  PortraitMasterFaceGenerator: "n4c",
   PortraitMasterSkinDetails:   "n4e",
   PortraitMasterStylePose:     "n4f",
   PortraitMasterMakeup:        "n4g",
@@ -121,8 +123,7 @@ const HOUSEKEEPING = new Set(["seed", "control_after_generate", "load_preset",
 // to whatever width the node is. A string is a paragraph; { list: [...] } is a
 // bullet list, and an item { text, sub: [...] } has its own sub-list.
 const EXPLANATION = [
-  "Who is in charge is decided by the preset menus - there is no separate " +
-    "In-charge dropdown any more:",
+  "Who is in charge is decided by the preset menus:",
   { list: [
     "4b's menu on a saved preset - 4b is in charge of every node; the preset " +
       "fills the dials you have not changed, and every dial stays unlocked.",
@@ -146,15 +147,35 @@ const EXPLANATION = [
     "slot of the LoRA stack, and the words in your STEP 7 box. Loading it puts " +
     "all of that back. The KSampler is NOT saved and NOT touched: pinning it is " +
     "what made every batch come back the same, so it is left to the canvas.",
-  "New presets saved here are named pm_something. STEP 3 - her trained face - " +
-    "has its own drawer, named tl_something, holding exactly the same things.",
+  "New presets saved here are named rf_something (random face). STEP 3 - her trained face - " +
+    "has its own drawer, named tf_something (trained face), holding exactly the same things.",
 ];
 
 const CONFLICT = [
   "These two cannot be used together. The developer: \"Face Generator is a " +
     "simplified node of Base Character. You can cascade both of them with Skin " +
     "Details, but don't use Face Generator with Base Character.\"",
-  "Use the \"Active of the pair\" dropdown to choose which of the two is in use.",
+  "Choose which of the two is in use with the \"Active of the pair\" switch on STEP 4b.",
+];
+
+// The note at the top of 4c Face Generator (user, 2026-11-04): what the box is for, the five
+// words the maker's code always adds (comfyui-portrait-master/__init__.py:645-650, v3.6.0), and
+// what that means. Facts checked 2026-11-03 - see logs/open_questions.md Q8.
+const FACEGEN_NOTE = [
+  "What this box is for. The maker built Face Generator as a quick, simple way to describe a face: " +
+    "a calm face looking straight at the camera, the same on both sides, in soft light, in front of a " +
+    "white background. It works like a passport-photo booth: every face comes out in the same plain pose.",
+  "Words it always adds. Whenever this box is on, the maker's own code puts these five phrases at the " +
+    "front of its words: \"front view portrait\", \"symmetrical face\", \"neutral expression\", " +
+    "\"white background\" and \"soft diffused lighting\". No dial or setting removes them. The only way " +
+    "to drop them is to switch the whole box off, which also drops the face it describes.",
+  "What that means for your pictures. Those five phrases pull every picture toward a calm, front-on " +
+    "portrait against a white wall. They work against poses, action, other places and strong expressions. " +
+    "In our face test, with these words in front of the scene only 1 picture of 4 showed the asked-for " +
+    "pose; with the scene in front, 2 of 4 did.",
+  "The maker says not to use it together with Base Character (4d). Base Character has many more dials, " +
+    "adds no fixed words, and is the box the maker uses in their own example workflow. It is the one " +
+    "picked whenever Portrait Master is switched on.",
 ];
 
 // --------------------------------------------------------------------------- //
@@ -425,7 +446,7 @@ function pushState() {
     if (wp && ns.preset) wp.value = ns.preset;
   }
   const wpair = widget(c, "active_of_pair");
-  if (wpair) wpair.value = state.switches.start === "facegen" ? "4d Face Generator" : "4c Base Character";
+  if (wpair) wpair.value = state.switches.start === "facegen" ? "4c Face Generator" : "4d Base Character";
   const wst = widget(c, "prompt_styler_switch");
   if (wst) wst.value = state.switches.prompt_styler ? "on" : "off";
 }
@@ -729,7 +750,7 @@ function buildTrainedFacePanel(node) {
 
   const select = el("select");
   select.style.cssText = "background:#222;color:#ddd;border:1px solid #555;padding:2px;";
-  const nameBox = el("input", { type: "text", placeholder: "new recipe name (tl_ is added for you)" });
+  const nameBox = el("input", { type: "text", placeholder: "new recipe name (tf_ is added for you)" });
   nameBox.style.cssText = "background:#222;color:#ddd;border:1px solid #555;padding:2px;";
   const row = el("div");
   row.style.cssText = "display:flex;flex-wrap:wrap;gap:4px;";
@@ -915,19 +936,26 @@ function buildPanel(node, cls) {
   const banner = hintBox(
     isControl ? ["STEP 4b decides who is in charge. One choice only.", ...EXPLANATION] : EXPLANATION,
     { bg: "#1c1c1c", fg: "#bbb", edge: "#666" });
+  if (cls === "PortraitMasterFaceGenerator") {    // a third note, at the top (user, 2026-11-04)
+    root.append(hintBox(FACEGEN_NOTE, { bg: "#14232e", fg: "#cfe6f5", edge: "#5aa9d6" }));
+  }
   root.append(banner);
 
   let conflictBanner = null, pairSelect = null;
   if (PAIR.includes(cls)) {
     conflictBanner = hintBox(CONFLICT, { bg: "#2a2113", fg: "#f0c674", edge: "#f0c674" });
     root.append(conflictBanner);
-
+  }
+  // The "Active of the pair" switch (4c Face Generator / 4d Base Character) lives in ONE place:
+  // 4b, below its text and above all the presets, with space above and below (user, 2026-10-06).
+  // It used to be drawn on 4c and on 4d.
+  if (isControl) {
     const wrap = el("div");
-    wrap.style.cssText = "display:flex;gap:6px;align-items:center;";
-    pairSelect = makeSelect([["4c Base Character", "Use 4c Base Character"],
-                             ["4d Face Generator", "Use 4d Face Generator"]]);
+    wrap.style.cssText = "display:flex;gap:6px;align-items:center;margin:10px 0;";
+    pairSelect = makeSelect([["4c Face Generator", "Use 4c Face Generator"],
+                             ["4d Base Character", "Use 4d Base Character"]]);
     pairSelect.addEventListener("change", () => {
-      state.switches.start = pairSelect.value.startsWith("4c") ? "base" : "facegen";
+      state.switches.start = pairSelect.value.includes("Base Character") ? "base" : "facegen";
       setCtrl("active_of_pair", pairSelect.value);
       refreshAll();
     });
@@ -1043,7 +1071,7 @@ function buildPanel(node, cls) {
   buttonRow.style.cssText = "display:flex;gap:6px;flex-wrap:wrap;";
   const mkButton = (label, fn) => {
     const b = el("button", { textContent: label });
-    b.style.cssText = "background:#333;color:#ddd;border:1px solid #666;padding:3px 8px;cursor:pointer;";
+    b.style.cssText = "background:#333;color:#ddd;border:1px solid #666;border-radius:4px;padding:3px 8px;cursor:pointer;";
     b.addEventListener("click", async (e) => { e.preventDefault(); await fn(); });
     buttonRow.append(b);
     return b;
@@ -1229,6 +1257,9 @@ function buildPanel(node, cls) {
       btnRename.disabled = false; btnDelete.disabled = false; btnReset.disabled = false;
       const w = widget(node, "preset");
       if (w && select.value !== w.value && !select.__holdPick) { select.value = w.value; loadDescription(); }
+      // 4b's pair menu shows the pair in use. It was never set here, so it showed its first entry;
+      // that went unseen while the first entry was Base Character (found 2026-11-03, after Q76 = 1).
+      if (pairSelect) pairSelect.value = state.switches.start === "facegen" ? "4c Face Generator" : "4d Base Character";
     } else {
       const s = statusFor(cls);
       modeSelect.value = nodeModeFor(state.nodes[cls]?.preset);
@@ -1244,9 +1275,9 @@ function buildPanel(node, cls) {
       lockDials(node, s.dialsLocked);
       root.style.opacity = s.dialsLocked && controlMode() === MODE_PRESET_WINS ? "0.75" : "1";
       root.style.filter = "none";               // cleared every time; greyed again below only if still off
-      if (pairSelect) {
+      if (pairSelect) pairSelect.value = state.switches.start === "facegen" ? "4c Face Generator" : "4d Base Character";
+      if (PAIR.includes(cls)) {                 // 4c / 4d: the one not chosen on 4b is greyed and locked
         const active = state.switches.start === (cls === "PortraitMasterBaseCharacter" ? "base" : "facegen");
-        pairSelect.value = state.switches.start === "facegen" ? "4d Face Generator" : "4c Base Character";
         root.style.filter = active ? "none" : "grayscale(1)";
         lockDials(node, s.dialsLocked || !active);
       }
@@ -1280,6 +1311,27 @@ app.registerExtension({
 
   async nodeCreated(node) {
     const cls = node.comfyClass || node.type;
+    // Switching STEP 2 to random face switches Portrait Master on; Base Character (4d) is then always
+    // the one picked (user, 2026-11-04). Only a change made on the page counts - opening a workflow
+    // does not call the callback, so a saved workflow opens as it was saved.
+    if (cls === "FreedomFaceSource") {
+      setTimeout(() => {
+        const w = widget(node, "mode");
+        if (!w || w.__pmBaseHook) return;
+        w.__pmBaseHook = true;
+        const was = w.callback;
+        w.callback = function (value) {
+          const r = was?.apply(this, arguments);
+          if (value === "random_face" && controlNode()) {
+            state.switches.start = "base";
+            setCtrl("active_of_pair", "4d Base Character");
+            refreshAll();
+          }
+          return r;
+        };
+      }, 0);
+      return;
+    }
     if (cls === TRAINED_FACE_NODE) {
       setTimeout(() => buildTrainedFacePanel(node), 0);
       return;
@@ -1373,7 +1425,7 @@ function layoutTopFirst(node, { top = [], gaps = false } = {}) {
 
   if (gaps) {
     // 4b: gaps between the sections, each with the section's name so you can find it
-    const SECTIONS = { n4d: "4d Face Generator", n4e: "4e Skin Details", n4f: "4f Style & Pose",
+    const SECTIONS = { n4d: "4d Base Character", n4e: "4e Skin Details", n4f: "4f Style & Pose",
                        n4g: "4g Make-up", n4h: "4h Prompt Styler" };
     for (const [step, label] of Object.entries(SECTIONS)) {
       const gap = el("div", { textContent: label });
@@ -1423,6 +1475,22 @@ function layoutTopFirst(node, { top = [], gaps = false } = {}) {
   };
 }
 
+// Files saved before 2026-11-03 (Q76 = 1) used 4c = Base Character and 4d = Face Generator.
+// They are recognised by their old pair value; their n4c_* and n4d_* values are swapped so each
+// lands on the same Portrait Master node as before, and the pair value is renamed.
+const OLD_PAIR = { "4c Base Character": "4d Base Character", "4d Face Generator": "4c Face Generator" };
+// A list saved by position needs only the rename: positions follow the node, not the letter.
+function migrateOldPair(want, byName) {
+  if (!(want.active_of_pair in OLD_PAIR)) return want;
+  const out = { ...want, active_of_pair: OLD_PAIR[want.active_of_pair] };
+  if (!byName) return out;
+  for (const k of ["_mode", "_preset"]) {
+    if ("n4c" + k in want) out["n4d" + k] = want["n4c" + k]; else delete out["n4d" + k];
+    if ("n4d" + k in want) out["n4c" + k] = want["n4d" + k]; else delete out["n4c" + k];
+  }
+  return out;
+}
+
 // The right value for each real widget, whichever way the file was written:
 //  - a named copy (widgets_values_named) - written by the current frontend;
 //  - otherwise the list in the ORIGINAL order (older frontends, and our own saves).
@@ -1439,6 +1507,7 @@ function restoreByName(node, info, realOrder) {
     want = Object.fromEntries(realOrder.slice(0, vals.length).map((n, i) => [n, vals[i]]));
   }
   if (!want) return;
+  want = migrateOldPair(want, want === named);
   for (const w of node.widgets || []) {
     if (!realOrder.includes(w.name) || !(w.name in want) || want[w.name] === undefined) continue;
     w.value = want[w.name];

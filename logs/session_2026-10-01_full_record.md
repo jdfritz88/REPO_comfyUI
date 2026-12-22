@@ -890,3 +890,187 @@ Everything waiting in the repo was committed in one commit on `main` and pushed,
 earlier CLAUDE.md edits, the `face_training/` move to REPO_face and its log deletions, the older log
 edits, `fresh_seeds.js`, the user's own saves of `Freedom_SDXL_v01.json`, and two `_archive_bigLust`
 `.bak` workflow files).
+
+## 29. After the commit (2 Oct, afternoon): the viewer's buttons were covering the picture
+
+User (screenshot): "buttons and update are blocking the picture!!!" - the Send / DELETE buttons and the
+message floated over the top of the picture.
+- `freedom_folder_inspector/web/preview_pick.js` (backup `_backups/viewer_buttons_2026-10-01/preview_pick_before_layout.js`):
+  the viewer is now three rows - buttons + message on top, the picture in the middle (it shrinks to fit),
+  the "2 of 4" count at the bottom - with the side arrows and the X in the side margins (110 px each
+  side). Long messages wrap instead of running off the window.
+- Tested on a temporary 12b box in Claude's scratch workflow (not v02), with a tall (832x1216) and a
+  wide (1216x832) throwaway picture and the longest messages: measured on screen, the buttons and
+  message end above the picture, the count starts below it, the picture is clear of both arrows and
+  the X; screenshot shows the whole yellow-framed test picture. Test pictures removed; v02 untouched.
+- Not committed yet (the commit in section 28 came before this).
+
+## 30. The viewer: smaller buttons, messages that never resize the picture, dark area no longer closes
+
+User: "the viewing window buttons are too big, the update should not resize the photo, clicking on the
+black space should not close the viewer. fix"
+- `preview_pick.js` (backup `preview_pick_before_fixed_line.js`): Send / DELETE (and Confirm / Cancel)
+  smaller (13px text, about 31px tall instead of about 45); messages and the Delete question moved to
+  their own line of a FIXED height (42px, up to 2 lines of text) under the buttons, kept even when
+  empty, so the picture never changes size; the click-on-dark-area-closes handler removed - only the X
+  and Esc close the viewer. The side arrows and the X were left as they were (asked the user).
+- Tested on a temporary 12b box in Claude's own scratch tab (the user had v02 open with unsaved changes
+  in another tab - not touched): picture size and position identical with no message, a long message,
+  and the Delete question; a script click and a real mouse click on the dark area left it open;
+  screenshot checked. Test box and pictures removed. Not committed.
+- Make the viewer arrows and the X smaller too? (yes / no) -> **2: keep them as they are.** No change.
+
+## 31. (2 Oct, evening) RealVisXL V5.0 checkpoint, and 8b "don't want" text saved per model - in progress
+
+- `realvisxlV50_v50Bakedvae_full_fp16.safetensors` (6,938,065,488 bytes) checked complete (header
+  offsets match the size; painter, reader and VAE all inside; no LoRA parts) and MOVED from Downloads to
+  `app_cabinet/Stable_Diffusion_SDXL/models/Stable-diffusion/` (STEP 1c's list; ComfyUI lists it). It is a
+  full SDXL 1.0 checkpoint, not a LoRA. Civitai (model 139562): photoreal people; maker's settings DPM++
+  SDE Karras 30+ steps or DPM++ 2M Karras 50+; negative "(worst quality, low quality, illustration, 3d,
+  2d, painting, cartoons, sketch), open mouth"; hires fix 1.1-1.5x at 0.1-0.3.
+- User: 8b gets a package with no dropdown; it auto-loads for the model picked in 1c; today's 8b text is
+  saved for Pony and bigLust; RealVisXL gets its own profile; test; "this can be v03". Then: buttons are
+  EDIT and SAVE only.
+- Done so far: server routes `/freedom/ckptneg/entry|save|delete` in `freedom_checkpoint_prefix/__init__.py`
+  (backup `_backups/negative_per_model_2026-10-02/`), store `user/default/checkpoint_negative/<model>.json`;
+  today's 8b text (432 characters, from v02 as saved 22:43) saved for `cyberrealisticPony_v110` and
+  `bigLust_v16`; page code `freedom_checkpoint_prefix/web/negative_panel.js` (EDIT unlocks, SAVE keeps the
+  text for the 1c model and locks; follows the 1c model; never overwrites an edit in progress).
+- Waiting on the user: what 8b shows for a model with nothing saved; RealVisXL's profile contents.
+  Not yet restarted, tested, or put in v03.
+
+### 31 (cont.) - 8b "don't want" text for the new models saved and tested (2026-10-02, 23:15-23:30)
+- User picked Q1 = 1 ("1 make sure these auto load"): each new model gets the people-and-camera words
+  already in 8b, then its maker's own quality list. Sources and wording: `logs/negative_profiles_research_2026-10-02/DRAFTS.md`.
+- Saved through ComfyUI's own SAVE route (`save_drafts.py` in that folder) for RealVisXL V5.0 full,
+  RealVisXL V5.0 Lightning, ArienMix XL Asian v4.5 and SDXL_Vanilla. Nothing saved for Lustify v10
+  (Krea 2 - not an SDXL checkpoint) or SD 1.5 (no maker advice). Those two are open questions.
+- ComfyUI restarted 23:15 so the new routes exist (logs `comfyui_2026-10-02_2315_*.log`; no errors).
+- Test, in Claude's own tab on Freedom_SDXL_v02: switched 1c through all 8 models. For each of the 6
+  with an entry, 8b's text matched the saved file exactly, the box on screen matched, and it stayed
+  locked. Lustify and SD 1.5 kept the old text with the "Nothing saved" message. Screenshot showed the
+  panel naming RealVisXL and "Loaded ...". Workflow file NOT saved by the test (still 22:43).
+- Fact found: ComfyUI ignores the "don't want" text when CFG is exactly 1.0 (`comfy/samplers.py:610`);
+  RealVisXL Lightning's maker suggests CFG 1.0-2.0.
+- Q2 = 3: Lustify / Krea 2 setup researched, nothing built. Findings: `logs/negative_profiles_research_2026-10-02/LUSTIFY_KREA2_SETUP.md`.
+- Q4 = 4 (2026-10-03): Lustify v10 Krea2 (.safetensors + .metadata.json) and its Krea 2 LoRA "Emotions V1"
+  (the only Krea 2 LoRA among the 11 LoRA files; used by no saved workflow) sent to the Windows Recycle Bin
+  (can be restored from there). ComfyUI's model lists no longer show them.
+- Q3 = 4 + "remove 1.5 and any systems that solely rely on 1.5" (2026-10-03): to the Recycle Bin - SD 1.5
+  checkpoint (v1-5-pruned-emaonly + .metadata.json), the StableHair add-on (custom_nodes/ComfyUI_StableHair_ll)
+  and its 4 SD 1.5 model files (models/diffusers/StableHair, 6.4 GB). Face Competition: the 14 hair-TRANSFER
+  boxes (104,105,122-125,142-145,150-153) taken out of the workflow and build_face_competition.py; run order
+  re-linked 120 -> 140 so Method 4's hair repaint keeps its turn; notes/panel text/comments now say "hair
+  repaint"; Method 1 saved settings for the removed boxes dropped. Script: logs/sd15_removal_2026-10-03/.
+  Backups: _backups/sd15_removal_2026-10-03/. Checked: links all point at existing boxes, every box type in
+  the workflow exists in ComfyUI after restart (00:11), no errors in the log. NOT done: opening it in the
+  browser or running it.
+
+## 32. (3 Oct, overnight, user asleep) Why the model ignored the prompt; Realism Illustrious v5.5 installed; Freedom_SDXL_v03 test build
+
+User: "the current model is not following my prompt. check it without me ... search for an alternative unrestricted
+nsfw model as an alternative to biglust and pony, install it and create a profile ... make all the decisions for the
+test workflow"; then "call the new workflow v03". All decisions below were Claude's, under that instruction.
+Files: `logs/realism_illustrious_v03_2026-10-03/` (build_v03.py, ab_test.py, run logs); test pictures
+`output/claude_tests_2026-10-03/` (+ `_sheet_run1.jpg`, `_sheet_run2.jpg`).
+
+**Diagnosis (from ComfyUI history of the last 5 runs, all RealVisXL V5 full/Lightning):**
+1. The finished prompt started with Pony's `score_9, score_8_up, score_7_up` although RealVisXL has no front text.
+   The log says it on 7 runs: "STEP 7f FINAL COMBINED PROMPT sent ...; changed since its green button: Summary
+   Signal" - the final box is sent as last filled by the green buttons (by design), and it still held Pony's words.
+2. Page 1 (first 75 places, the part the model weighs most) was all Pony words + Portrait Master's random person.
+   Measured with the CLIP tokenizer: 176 places in total; the scene starts at place 82 (page 2), the physical
+   description at 135, the drool at 161 (page 3).
+3. Portrait Master's random words contradicted the boxes: "medium breasts" vs "plump firm breasts", "proud
+   expression" vs "orgasm expression", "bald hair style" vs "medium hair length".
+4. "don't want" list held "open mouth" (RealVisXL maker's word) while the prompt asks for drool / open-mouthed orgasm.
+5. Main cause, shown by the A/B test: RealVisXL does not know tag words. Same seeds, same words, face words off:
+   RealVisXL painted a woman alone, often in a cowboy HAT ("cowgirl" read as clothing), no sex act. Realism
+   Illustrious painted the cowgirl position with the man under her, hand on breast, drool, orgasm face, window light.
+
+**Model chosen:** Realism Illustrious By Stable Yogi v5.5 FP16 (Civitai 974693, version 2831949) - photo-real,
+Illustrious family (SDXL build, knows booru tags), all content levels allowed, ~342k downloads. Picked over: Lustify
+(bigLust is a bigASP x Lustify merge), bigASP 2.5 (bigLust's other parent; needs extra flow-matching boxes), Z-Image /
+Chroma (not SDXL - would not fit v03 or her SDXL face LoRAs; Krea 2 Lustify was removed for that reason).
+- `realismIllustriousBy_v55FP16.safetensors`, 6,938,040,960 bytes, SHA256 d6ed3216...33d2a4 = Civitai's. In STEP 1c's
+  folder (app_cabinet/Stable_Diffusion_SDXL/models/Stable-diffusion). Face shelf: family "sdxl" (her non-Pony LoRAs).
+- Maker's embeddings in `models/embeddings/`: Stable_Yogis_Realism_Positives_V1 (66 places!) and
+  Stable_Yogis_Realism_Negatives_V1-neg (~46). Positive one NOT used: it filled 74 of 75 page-1 places; run 2
+  without it followed the words just as well.
+- Clip skip 2 (maker): no box needed - ComfyUI already reads SDXL words that way (comfy/sdxl_clip.py, layer_idx=-2).
+
+**Profile (saved through ComfyUI's own SAVE routes):**
+- front (7c): `masterpiece, best quality, photorealistic`
+- don't want (8b): the people-and-camera words, then `embedding:Stable_Yogis_Realism_Negatives_V1-neg, worst quality,
+  low quality, normal quality, watermark, anime, cartoon, illustration, 3d render, bad hands, bad anatomy`
+
+**Freedom_SDXL_v03.json** = v02 with only: 1c model; 8b text; STEP 10 30 steps / CFG 5 / euler_ancestral / normal
+(maker: Euler A or DPM SDE, 27+, CFG 5); FaceDetailer CFG 5; final box front = the new front text; notes 1b and 10a
+updated. Prompts, switches, Portrait Master, layout, links unchanged (checked by diff). v02 untouched.
+Opened in Claude's own tab via the Workflows panel: 44 boxes, none missing, not flagged modified, 8b "Loaded
+realismIllustriousBy_v55FP16's saved don't want text", watcher "'masterpiece, best quality, photorealistic' is at
+the start. Checked." Tab closed. NOT run from the browser; NOT committed.
+Seen in tests: body came out fuller than "slim" (likely "plump" bleeding over); "head turned away, looking down"
+not followed.
+
+### 32 (cont.) - the two misses investigated, and sourced fixes for the 4 problems (2026-10-03)
+User: "investigate why. There cannot be misses, do not assume, guess, or recall memory"; then "investigate solutions,
+ask the community, ask the experts, check with developers". Nothing was posted anywhere; research = sources opened
+(Danbooru wiki, Illustrious paper/cards, ComfyUI source, Portrait Master README/code, model pages, papers, threads).
+Method: one change at a time, Realism Illustrious v5.5, face words off, seeds 1111/2222 (+3333/4444), 2 pictures
+per seed; head angles measured with insightface (head_pose.py) and every picture looked at (sheets `_sheet_*.jpg`).
+Scripts and raw output: `logs/realism_illustrious_v03_2026-10-03/ablation*.py|txt`, `head_pose_run*.txt`.
+
+**Body (fuller than "slim") - cause found:** the word "plump". Without it: slimmer in 8/8 (seeds 1111-4444).
+No change from removing the negative embedding (b4). Alone, the model paints slim-to-average (c1/c2).
+Danbooru wiki: "plump" = "Slightly chubby ... fat in all the right places" (whole body, 44,572 posts); "slim" is a
+retired tag with 0 posts; "slender"/"thin" are aliased to "skinny" (11,788).
+**Head (not turned away / looking down) - causes found:**
+- The model knows it: solo control 4/4 profile with eyes down (c4) vs 0/4 without (c3); |yaw| 59-79 vs 2-39.
+- In the scene it sat on page 2 (ComfyUI cuts every 75 places and only page 1 feeds the overall summary -
+  comfy/sd1_clip.py `first_pooled = pooled[0:1]`): 0/4. Whole description on page 1: ~3/4. Head phrase alone at
+  the start of page 1 (k1): ~6/8 but 3/8 grew a second woman / 1/8 wrong position.
+- "head turned away" is not a Danbooru tag (real ones: "turning head", "profile", "looking down" 140,850 posts).
+  Tag wording on page 2 (h1): no change.
+- Pleasure-face tags pull the head back: wiki "rolling eyes" related to "looking up"; "head back" = intense pleasure.
+**Best tested wording (f2b), 8 pictures:** scene starts `hetero, 1girl, 1boy, (cowgirl position:1.3), sex,
+(looking down, turning head, profile:1.2), ...`; physical without the head phrase, `(slender body:1.1)`,
+`(firm breasts:1.1)`; don't-want + `head back, looking up`. Result: right position 8/8, no extra people 8/8,
+slender 8/8, looking down/turned 7/8 clear + 1 turned to the side but not clearly down. Removing "eyes rolled
+back" (f2a) did not help and gave one picture with a second woman.
+**Sourced fixes for the 4 problems:** (1) match prompt style to the model card - Illustrious-family cards say tags
+work; RealVisXL's own pages say nothing on tags. (2) Pony "score_" tags only work on models trained with them
+(PurpleSmartAI article 4248; Civitai Prompting Compass) -> per-model front text (already built). (3) put key tags
+first / on page 1; ComfyUI has no BREAK in core; Conditioning (Concat) or smZ CLIP Text Encode++ give a page cut where
+you choose; Combine is different (averages). (4) Portrait Master: set a field to "-" or weight 0 (breast size,
+expression have weights; hair style/length only "-"), or switch the node off; negatives cancel positives
+(samplers.py CFG formula; Ban et al. 2024) - "open mouth" came from RealVisXL's own suggested negative.
+For a sure head pose, sources name an Illustrious-trained OpenPose ControlNet (windsingai) - not built or tested.
+Nothing in v03 or the saved prompt slots changed by this investigation.
+- 2026-10-03: user answered the wording question with 4 = "Drop it all": the tested wording (f2b) is NOT put in v03 or the saved slots, and the pose guide (OpenPose ControlNet) is NOT built. Test pictures and scripts stay in logs/ and output/claude_tests_2026-10-03/ as the record.
+
+## 33. (3 Oct, morning) STEP 1c: - / + picker, description chart, Load button, "Loaded now" field - v03 is now the current workflow
+
+User: "change node 1c from dropdown to -/+ like the node group 7. A box directly beneath the checkpoint name field is an
+editable (SMALL edit/save button package beneath the box) text box gives the description: columns 2, 3, 4 from your
+chart above ... beneath the description text box is a SMALL 'Load this checkpoint' button; beneath that button is a
+readonly field showing the currently loaded checkpoint." Plan shown first; user: "1. v03 is now the current".
+- CLAUDE.md: current workflow is now Freedom_SDXL_v03.json.
+- Server (`freedom_checkpoint_prefix/__init__.py`, backup `_backups/checkpoint_picker_2026-10-03/`): routes
+  `/freedom/ckptdesc/entry` and `/freedom/ckptdesc/save`; store `user/default/checkpoint_description/<model>.json`
+  {checkpoint, what, adult, explicit, sources}. "sources" is kept on every save (not edited on screen).
+- 7 description files pre-filled from the Civitai pages (files matched by SHA256; section 32's chart).
+- Page code `freedom_checkpoint_prefix/web/checkpoint_picker.js`: only the CheckpointLoaderSimple titled "STEP 1c".
+  ComfyUI's own ckpt_name dropdown stays on the node (saved, sent at Run) but is hidden. - / + browse ComfyUI's model
+  list (no wrap; "first/last model" message + blink). Chart = 3 rows with fixed heights (long text scrolls) so the
+  buttons never move; EDIT unlocks, SAVE saves for the model shown; browsing while editing is refused with a blink
+  (the edit is kept). "Load this checkpoint" sets ckpt_name; 8b / 7c / face shelf / LoRA list follow it (they poll it).
+  "Loaded now" = ckpt_name, read-only. Buttons never disabled. EDIT | SAVE only (as asked; no Save as - like 8b).
+- v03 file: 1c size 550x150 -> 550x650 (needs 636), STEP 1 frame height 2100 -> 2650 (overlap checked: none).
+- ComfyUI restarted 09:53 (logs comfyui_2026-10-03_0953_*.log, no errors). Tested in Claude's own tab in the John
+  Doe Chrome window (user pointed out the first attempt was in the wrong Chrome): + showed 4 of 7 with RealVisXL's
+  chart while "Loaded now" stayed; Load switched ckpt_name and 8b loaded RealVisXL's text; EDIT -> + refused with
+  blink, edit kept; SAVE wrote the file (same text, sources kept, log line); all 7 models: panel 550 px tall, Load
+  button at the same place; + on the last model says so. Test copy closed with "Close anyway"; v03 on disk was
+  unchanged by the test (byte-identical to the backup) before the size edit. NOT committed.
+- The user's own v03 tab still has the old page code (loaded before the restart).

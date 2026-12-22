@@ -1,14 +1,14 @@
 // web/facedetailer_presets.js
 //
-// FaceDetailer (face repaint, STEP 11c) - our presets package and a
+// FaceDetailer (face repaint, STEP 10c since 2026-10-03 - was 11c) - our presets package and a
 // "Reset to Developer's Defaults" button, at the top of the node (user, 2026-09-26).
 //
 // Presets
 //   - A preset records EVERY setting of EVERY dial on the FaceDetailer, by name
 //     (seed and its fixed/random control included). A dial that is wired to
 //     another node is recorded too, but never overwritten on load - the wire wins.
-//   - Names get a prefix from STEP 2 (FreedomFaceSource): "tl_" for trained_face
-//     (trained LoRA), "pl_" for random_face (Portrait Master). With STEP 2 off
+//   - Names get a prefix from STEP 2 (FreedomFaceSource): "tf_" for trained_face,
+//     "rf_" for random_face (user, 2026-10-03; was tl_ / pl_). With STEP 2 off
 //     there is no face path, so Save as / Rename explain that instead of guessing.
 //   - Stored by freedom_portrait_control's existing routes with scope
 //     "facedetailer" -> user/default/portrait_presets/facedetailer/<name>.json
@@ -179,15 +179,15 @@ function css() {
     .fdp .msg.err { color: #f99; }
     /* repaint OFF | repaint ON (user, 2026-10-01): same look as every on/off pair -
        the side in use green, the other gray with mid-gray lettering */
-    .fdp .fdpair { display: flex; flex: 1; }
+    .fdp .fdpair { display: flex; flex: 1; gap: 2px; }
     .fdp .fdpair button { flex: 1; background: #55575c; color: #a0a0a0; border-color: #55575c;
-                          border-radius: 0; padding: 4px 8px; font-size: 13px; }
-    .fdp .fdpair button:first-child { border-radius: 3px 0 0 3px; }
-    .fdp .fdpair button:last-child { border-radius: 0 3px 3px 0; }
+                          border-radius: 3px; padding: 4px 8px; font-size: 13px; }
     .fdp .fdpair button:hover { background: #6a6c72; }
     .fdp .fdpair button.on { background: #2e8b3e; color: #fff; border-color: #2e8b3e; }
     .fdp .rpnote { color: #c98a4a; font-size: 12px; margin: -2px 0 6px; }
-    .fdp .rpnote:empty { display: none; }`;
+    .fdp .rpnote:empty { display: none; }
+    /* the on/off switch sits at the top, two line spaces (36 px) above the presets (user, 2026-11-08) */
+    .fdp .rpblock { margin-bottom: 30px; }`;
   document.head.appendChild(s);
 }
 
@@ -197,16 +197,16 @@ function faceMode() {
 }
 
 function prefixFor(mode) {
-  if (mode === "trained_face") return "tl_";
-  if (mode === "random_face") return "pl_";
+  if (mode === "trained_face") return "tf_";
+  if (mode === "random_face") return "rf_";
   return "";
 }
 
 function withPrefix(raw) {
   const pre = prefixFor(faceMode());
-  if (!pre) return { error: "STEP 2 is off - pick trained face (tl_) or random face (pl_) first." };
+  if (!pre) return { error: "STEP 2 is off - pick trained face (tf_) or random face (rf_) first." };
   let name = (raw || "").trim();
-  if (name.startsWith("tl_") || name.startsWith("pl_")) name = name.slice(3);
+  if (name.startsWith("tf_") || name.startsWith("rf_")) name = name.slice(3);
   if (!name) return { error: "Type a name first." };
   return { name: pre + name };
 }
@@ -259,11 +259,11 @@ class Panel {
     this.el = document.createElement("div");
     this.el.className = "fdp";
     this.el.innerHTML = `
-      <div class="t">FACEDETAILER PRESETS - every dial, saved by name</div>
-      <div class="row"><span class="fdpair">
-        <button class="rp-off" title="Switch the face repaint off - the picture is used as painted">repaint OFF</button><button class="rp-on" title="Switch the face repaint on">repaint ON</button>
+      <div class="rpblock"><div class="row"><span class="fdpair">
+        <button class="rp-off" title="Switch the face repaint off - the picture is used as painted">FaceDetailer OFF</button><button class="rp-on" title="Switch the face repaint on">FaceDetailer ON</button>
       </span></div>
-      <div class="rpnote"></div>
+      <div class="rpnote"></div></div>
+      <div class="t">FaceDetailer Presets</div>
       <div class="row"><select class="list"></select>
         <button class="load">Load</button><button class="save">Save</button></div>
       <div class="row"><span class="prefix"></span><input class="name" placeholder="new preset name (prefix added for you)">

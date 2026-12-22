@@ -2,7 +2,7 @@
 // FREEDOM SYSTEM - Method 1 Presets
 // Saves/loads a named snapshot of every widget value across every node
 // tagged properties.freedom_method === "1" (the whole Method 1 pipeline -
-// the face swap, and both hair fixes). Purely a panel: it reads and writes
+// the face swap, and the hair repaint). Purely a panel: it reads and writes
 // other nodes' live widgets directly and has nothing to do with the graph
 // at execution time.
 // ==========================================================================
