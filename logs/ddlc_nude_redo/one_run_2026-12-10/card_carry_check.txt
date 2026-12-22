@@ -1,0 +1,25 @@
+1. THE RECORD CHAIN
+   2b  -> 2c   kept: 8 lines, 7 marks
+   2c  -> 2d   kept: 14 lines, 32 marks
+   2d  -> 2e   kept: 22 lines, 68 marks
+   2e  -> 2f   kept: 27 lines, 71 marks
+   2f  -> 2g   kept: 29 lines, 76 marks
+   2g  -> 2h   kept: 34 lines, 76 marks
+   2h  -> 2i   kept: 36 lines, 82 marks
+   2i  -> 3    kept: 40 lines, 82 marks
+
+2. THE TEXT ON THE CARD
+   lines carried: 40, printed as 43 wrapped parts
+   every line word for word: yes
+   parts wider than the panel: 0, parts cut off at the card's bottom: 0
+
+3. THE MARKS ON THE CARD
+   2b  marks drawn: 7 of 7
+   2c  marks drawn: 25 of 25
+   2d  marks drawn: 36 of 36
+   2e  marks drawn: 3 of 3
+   2f  marks drawn: 5 of 5
+   2h  marks drawn: 6 of 6
+   every carried mark: 82 of 82
+
+VERDICT: PASS - the card carries every line and every mark of 2b to 2i

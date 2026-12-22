@@ -1,0 +1,49 @@
+3b word coverage, 2026-12-22T11:53:57
+answers on the record: 44, each answered in the words or on 3c's list
+
+  accessory, dark clip seen      on 3c: all 2 places stated
+  accessory, light     seen      on 3c: all 2 places stated
+  accessory, red       seen      on 3c: all 2 places stated
+  chin down / up       not seen  said: chin is level
+  crop                 not seen  said: whole body fits in the picture
+  crotch               hidden    said: crotch
+  far breast           not seen  said: far breast is hidden
+  far ear              not seen  said: far ear is hidden
+  far elbow            not seen  said: far elbow is hidden
+  far eye              not seen  said: far eye is hidden
+  far hand             not seen  said: far hand is hidden
+  far hip              seen      said: far hip
+  far shoulder         not seen  said: far shoulder is hidden
+  far thigh            seen      said: far thigh
+  far wrist            not seen  said: far wrist is hidden
+  hair colour          seen      said: her hair is 
+  hair direction       seen      said: masses are
+  hair down the back   seen      said: down her back
+  hair length          seen      said: to her chest
+  hair over breast     seen      said: over a breast
+  hair over face       seen      said: lies over her face
+  hair over shoulder   seen      said: over a shoulder
+  hair side            seen      said: falls down her back
+  hair spread          seen      said: masses
+  hair strands         seen      said: loose strands
+  hip height           seen      said: hip joints sit at
+  hip width            hidden    said: width across her hips
+  lying                not seen  said: standing upright
+  mound                not read  said: mound cannot
+  mouth                seen      said: mouth stays as it is
+  near elbow           seen      said: near elbow is shown
+  near hand            seen      said: near hand shows
+  near hip             seen      said: near hip
+  near shoulder        seen      said: near shoulder is shown
+  near thigh           seen      said: near thigh
+  near wrist           seen      said: near wrist is shown
+  sitting              not seen  said: standing upright
+  turn side            seen      said: head is turned to the picture left
+
+B20 - every tagged part in the own lines of 3 and 3b
+  tagged parts: 13, each owed in all three blocks
+
+dropped joints: 6, each owed a compensation and an own line in 3a, 3b and 3c
+
+places that carry an answer: 101 (the 44 answers above, plus their own-line places)
+VERDICT: PASS - every answer is said

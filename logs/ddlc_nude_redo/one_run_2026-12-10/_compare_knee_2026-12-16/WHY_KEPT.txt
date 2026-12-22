@@ -1,0 +1,10 @@
+WHY KEPT - 2026-12-16
+
+What this is: the state of the run BEFORE the whole stage 2 was walked a second time, so the second run can be
+compared with it, field by field.
+
+The comparison is for: whether the two knee points are still wrong, and whether the second run drops any fact the
+first one held.
+
+What ends it: the comparison is written down in the session record and the run book. The folder then stays as the
+old side of that one comparison, because a kept comparison needs both sides.

@@ -1,0 +1,33 @@
+<!doctype html><meta charset="utf-8"><title>overlay - test 2, 2j, 3b</title>
+<style>
+ html,body{margin:0;background:#1b1b1b;color:#eee;font:13px/1.4 system-ui,sans-serif}
+ #bar{position:sticky;top:0;z-index:5;background:#262626;border-bottom:1px solid #3c3c3c;padding:10px 14px;display:grid;
+      grid-template-columns:13em 1fr 5em 3.6em;gap:8px 10px;align-items:center}
+ #bar b{font-weight:600}
+ input[type=range]{width:100%}
+ .n{font-variant-numeric:tabular-nums;color:#bbb;text-align:right}
+ #stage{position:relative;width:min(688px, 96vw);aspect-ratio:688/1536;margin:14px auto;background:#000}
+ #stage img{position:absolute;left:0;top:0;width:100%;height:100%}
+ #t2{z-index:1} #l2i{z-index:2} #l3b{z-index:3}
+ p.hint{max-width:688px;margin:0 auto 6px;color:#9a9a9a}
+</style>
+<div id="bar">
+  <b>test 2 (the paint)</b><input id="s2" type="range" min="0" max="100" value="100"><span class="n" id="v2">100%</span><span class="n">base</span>
+  <b>2j (her picture, marked)</b><input id="s2i" type="range" min="0" max="100" value="45"><span class="n" id="v2i">45%</span><span class="n">over</span>
+  <b>3b (her picture, words card)</b><input id="s3b" type="range" min="0" max="100" value="35"><span class="n" id="v3b">35%</span><span class="n">over</span>
+</div>
+<p class="hint">test 2 is the painted try at the bottom; 2j and 3b are her own picture cut from their cards and scaled to
+the same frame, laid over it. Each slider sets that layer's opacity, so any layer can be faded in or out against the
+others. 2j carries every reading step's marks; 3b is her picture with no marks.</p>
+<div id="stage">
+  <img id="t2" src="keep_run2_nojoints.png">
+  <img id="l2i" src="overlay_2j.png">
+  <img id="l3b" src="overlay_3b.png">
+</div>
+<script>
+for (const [slider, target, label] of [["s2","t2","v2"], ["s2i","l2i","v2i"], ["s3b","l3b","v3b"]]) {
+  const s = document.getElementById(slider), img = document.getElementById(target), out = document.getElementById(label);
+  const set = () => { img.style.opacity = s.value / 100; out.textContent = s.value + "%"; };
+  s.addEventListener("input", set); set();
+}
+</script>

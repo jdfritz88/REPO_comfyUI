@@ -1,0 +1,16 @@
+stage kept check, 2026-12-22T12:10:01
+2b  before step02c.py     PASS - 2c carried all 10 lines and 7 marks of 2b, and every earlier stage was kept
+2c  before step02d.py     PASS - 2d carried all 20 lines and 13 marks of 2c, and every earlier stage was kept
+2d  before step02e.py     PASS - 2e carried all 26 lines and 38 marks of 2d, and every earlier stage was kept
+2e  before step02f.py     PASS - 2f carried all 38 lines and 74 marks of 2e, and every earlier stage was kept
+2f  before step02g.py     PASS - 2g carried all 43 lines and 77 marks of 2f, and every earlier stage was kept
+2g  before step02h.py     PASS - 2h carried all 45 lines and 82 marks of 2g, and every earlier stage was kept
+2h  before step02i.py     PASS - 2i carried all 50 lines and 82 marks of 2h, and every earlier stage was kept
+2i  before step02j.py     PASS - 2j carried all 52 lines and 88 marks of 2i, and every earlier stage was kept
+2j  before step03.py      PASS - 3 carried all 56 lines and 88 marks of 2j, and every earlier stage was kept
+3   before step03b.py     PASS - 3b carried all 91 lines and 97 marks of 3, and every earlier stage was kept
+3b  before step03c.py     PASS - 3c carried all 125 lines and 97 marks of 3b, and every earlier stage was kept
+3c  before step04a.py     PASS - 4a carried all 146 lines and 97 marks of 3c, and every earlier stage was kept
+4a  before step04b.py     PASS - 4b carried all 174 lines and 97 marks of 4a, and every earlier stage was kept
+pairs checked: 13 of 13
+overall: PASS

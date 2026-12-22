@@ -139,12 +139,13 @@ def hip_items(pose, near, far, sure):
 # Which step owns which answer (rule: a step keeps every earlier answer and adds only its own). The order below
 # is the run order; carried() hands a step every answer owned by a step before it, word for word.
 OWNS = (
-    ("2b", ("face", "turn side", "far eye", "far ear", "mouth", "chin down / up")),
+    ("2b", ("face", "turn side", "far eye", "drop, far eye", "far ear", "drop, far ear", "mouth", "chin down / up")),
     ("2c", ("hair colour", "hair length", "hair side", "hair over face", "hair over shoulder", "hair over breast",
             "hair down the back", "hair strands", "hair spread", "hair direction")),
     ("2d", ("crop", "far breast")),
     ("2e", ("near shoulder", "near elbow", "near wrist", "near hand",
-            "far shoulder", "far elbow", "far wrist", "far hand")),
+            "far shoulder", "drop, far shoulder", "far elbow", "drop, far elbow", "far wrist", "drop, far wrist",
+            "far hand", "drop, far hand")),
     ("2f", ("hip height", "hip width", "near hip", "far hip", "near thigh", "far thigh")),
     ("2g", ("crotch",)),
     ("2h", ("accessory, light", "accessory, red", "accessory, dark clip")),
@@ -209,6 +210,31 @@ def notice(rgb, alpha, q, sure, pose, parts, skin_c=None):
         has = any(i_ < len(q) and sure(i_) for i_ in hd)
         put("%s hand" % tag, "not seen" if away_side else ("seen" if has else "not read"),
             "the far side is turned away" if away_side else "")
+    # A part that is not showing comes off the stick map: its joints are dropped here, as its own answer, and the words
+    # carry its place instead (one compensation per dropped part). The joints ride along as data for the drawer.
+    show = "left" if far == "picture right" else "right"      # the cheek the turn shows
+    fs = "right" if far == "picture right" else "left"        # the far side, said short
+    eyes = (pose.get("face_points") or {}).get("eyes") or []
+    eye_far = [45] if len(eyes) == 2 and (eyes[0][0] > eyes[1][0]) == (far == "picture right") else [36]
+    DROP = {"far shoulder": ("behind the near one, level with the shoulder line and no wider than her body",
+                             [2] if far == "picture right" else [5]),
+            "far elbow": ("behind her back, level with the waist bend on the picture %s" % fs,
+                          [3] if far == "picture right" else [6]),
+            "far wrist": ("behind the small of her back at the hip row on the picture %s" % fs,
+                          [4] if far == "picture right" else [7]),
+            "far hand": ("at the small of her back at the hip row, past the picture %s edge of her back" % fs, []),
+            "far eye": ("behind her head, past the cheek the turn shows on the picture %s" % show, eye_far),
+            "far ear": ("behind her head, past the cheek the turn shows on the picture %s" % show,
+                        [15, 17] if far == "picture right" else [14, 16])}
+    for name, (place, joints_) in DROP.items():
+        if (items.get(name) or {}).get("state") == "seen":
+            continue                                           # a shown part keeps every dot it has
+        items["drop, " + name] = {"state": "dropped", "joints": joints_,
+                                  "why": place + " - " + ("%s %s come%s off the map"
+                                                          % ("joint" if len(joints_) == 1 else "joints",
+                                                             ", ".join(str(j) for j in joints_),
+                                                             "" if len(joints_) > 1 else "s") if joints_
+                                                          else "the hand has no dot of its own on the map")}
     put("far breast", "seen" if facing in ("front", "three-quarter") else "not seen",
         "edge only" if facing == "three-quarter" else ("hidden by the turn" if full_away else ""))
     put("mouth", "seen" if pose.get("mouth_side") else
@@ -902,6 +928,7 @@ def scan_for(rgb, alpha, long_side=1536):
         if face.get("head") is not None:
             pose["head_box"] = [float(v) for v in face["head"]]
     items = notice(rgb, alpha, q, sure, pose, None, skin)
+    pose["_hide"] = dropped_joints(items)                     # the same map the record keeps, for a fresh scan too
     clips = []
     if f["kind"] == "illustration":
         try:
@@ -1135,7 +1162,7 @@ def skeleton_photo(q, sure, pose, parts, size_w, size_h, clothes_mask=None, src_
     # pair collapsed and push the deltoid out only a little, instead of stretching it to a share of her hips.
     # the recorded places go in as they are: no deltoid push, no stretch to her hips, no hip clamping. An overlapping
     # pair is her reading and is accepted; the words carry the body instead (test 1).
-    hide = set(pose.get("_hide") or ())                      # joints marked not showing, dropped in test 2
+    hide = set(pose.get("_hide") or ())                      # the joints the drop answers took off the map
     shw = abs(pts[2][0] - pts[5][0])
     for side, sh, el, wr, sign in (("picture right", 2, 3, 4, 1), ("picture left", 5, 6, 7, -1)):
         hidden = pose.get("hidden_arm") == side
@@ -1273,18 +1300,21 @@ def skeleton_draw(q, sure, pose, parts, size_w, size_h, clothes_mask=None, src_w
     for i in (9, 10, 12, 13):                                 # knees and ankles are the recorded points
         if sure(i):
             pts[i] = (q[i, 0] * zx, q[i, 1] * zy)
+    hide = set(pose.get("_hide") or ())                       # the joints the drop answers took off the map
     limbs = [(1, 2), (1, 5), (2, 3), (3, 4), (5, 6), (6, 7), (1, 8), (8, 9), (9, 10), (1, 11), (11, 12), (12, 13)]
     f, cxs, cys = 1.0, size_w / 2.0, size_h * 0.5           # no margin shrink: the bones sit on her, ankles on the shoes
     pts = {i: (cxs + (p[0] - cxs) * f, cys + (p[1] - cys) * f) for i, p in pts.items()}
     for a, b in limbs:
-        if a in pts and b in pts:
+        if a in pts and b in pts and not (a in hide or b in hide):
             d.line([pts[a], pts[b]], fill=(20, 20, 20), width=max(5, int(7 * (zx + zy) / 2)))
             if bones is not None:                        # the same bones, in the picture's own pixels, for the record
                 bones.append({"kind": "line", "width": max(2, int(7 * (zx + zy) / 2)),
                               "points": [[round(float(pts[a][0]) / zx, 2), round(float(pts[a][1]) / zy, 2)],
                                          [round(float(pts[b][0]) / zx, 2), round(float(pts[b][1]) / zy, 2)]],
                               "fill": [255, 30, 30]})
-    for p in pts.values():
+    for i, p in pts.items():
+        if i in hide:
+            continue                                         # a dropped joint keeps no dot at all
         r = max(4, int(5 * (zx + zy) / 2))
         d.ellipse([p[0] - r, p[1] - r, p[0] + r, p[1] + r], fill=(20, 20, 20))
     return img
@@ -1338,6 +1368,23 @@ def _unread(name):
 
 
 NOSHOW = ("unseen", "not seen", "hidden")     # every tag that means "this part must not be painted"
+
+
+def dropped_joints(items):
+    """Every joint a dropped part takes off the map, in map order. The drop answers are the source: 2b writes the eye's
+    and the ear's, 2e the arm's, and the drawer takes the numbers from here so nothing is worked out twice."""
+    out = set()
+    for name, info in (items or {}).items():
+        if name.startswith("drop, "):
+            out |= set((info or {}).get("joints") or ())
+    return sorted(out)
+
+
+def drops(items):
+    """Every dropped part, in the steps' own order, as (part, place) from its own answer."""
+    order = {n: i for i, (_, names) in enumerate(OWNS) for n in names}
+    names = sorted((n for n in (items or {}) if n.startswith("drop, ")), key=lambda n: order.get(n, 999))
+    return [(n[len("drop, "):], str(((items.get(n) or {}).get("why") or "")).split(" - ")[0]) for n in names]
 
 
 def noshows(items):
@@ -1409,7 +1456,7 @@ def pose_clauses(pose, items):
         if n_str:
             out.append("%d loose strands hang free of it." % n_str)
 
-    if pose.get("_compensate") or pose.get("facing") == "side":
+    if drops(items):
         out.extend(compensations(pose, items))
 
     planted, crossed = pose.get("planted"), pose.get("crossed")
@@ -1423,24 +1470,25 @@ def pose_clauses(pose, items):
 
 
 def compensations(pose, items):
-    """What stands in for the joints that are off the stick map (test 2): a place from an answer, then its do-not. A
-    hidden part is never drawn, so the words must say both where it is and that it stays out of view."""
-    def st(name):
-        return (items.get(name) or {}).get("state", "not read")
+    """One sentence for every part the map dropped: its place, from that part's own drop answer, then its do-not. A
+    dropped part is never drawn, so the words must say both where it is and that it stays out of view."""
+    return ["Her %s is %s; nothing of it comes past her outline." % (part, place) for part, place in drops(items)]
 
-    out = []
-    far = "picture left" if "picture left" in str((items.get("turn side") or {}).get("why") or "") else "picture right"
-    near = "picture right" if far == "picture left" else "picture left"
-    if st("far shoulder") != "seen":
-        out.append("Her far shoulder sits behind the near one, level with the shoulder line and no wider than her "
-                   "body; nothing of it comes past her outline.")
-    if any(st(n) != "seen" for n in ("far elbow", "far wrist", "far hand")):
-        out.append("Her far arm lies behind her back, its elbow level with the waist bend on the %s of the picture and "
-                   "her hand at the small of her back at the hip row; nothing of it comes past her outline." % far)
-    if any(st(n) != "seen" for n in ("far eye", "far ear")):
-        out.append("Her far eye and her far ear are behind her head, past the cheek the turn shows on the %s of the "
-                   "picture; nothing of them comes past her outline." % near)
-    return out
+
+def record_skeleton(rec, points_path, size_w, size_h, bones=None):
+    """The skeleton drawn from the record alone, her saved points exactly as they are and every dropped joint left off
+    the map. 3a's card and 4a's control picture both come from here, so what the paint is handed is the map the steps
+    drew - never a fresh reading."""
+    pose = dict(rec.get("pose") or {})
+    pose["_hide"] = dropped_joints(rec.get("items") or {})
+    q = np.asarray(rec["q"], np.float32)
+    alpha = np.asarray(Image.open(json.load(open(points_path, encoding="utf-8"))["picture"]).convert("RGBA").split()[3])
+    h, w = alpha.shape
+    parts = {"body": alpha > 128}
+    sure = lambda i: q[i, 2] >= SURE                      # noqa: E731
+    if (rec.get("kind") or pose.get("kind")) == "illustration":
+        return skeleton_draw(q, sure, pose, parts, size_w, size_h, None, w, h, rec.get("face"), bones=bones)
+    return skeleton_photo(q, sure, pose, parts, size_w, size_h, None, w, h, rec.get("face"))
 
 
 HAIR_CUT_SCALE = 768            # the long side the cut runs at; 768 kept about twice the thin strands of 250

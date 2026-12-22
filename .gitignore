@@ -44,6 +44,10 @@ logs/*
 !logs/*.md
 !logs/*.py
 !logs/*.json
+# the upto50e draft's own run: all of it is ours, the steps and the cards both
+!logs/ddlc_nude_redo/
+logs/ddlc_nude_redo/*
+!logs/ddlc_nude_redo/one_run_2026-12-10/
 
 # --- python and editor noise ---
 __pycache__/
