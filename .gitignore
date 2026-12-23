@@ -48,6 +48,13 @@ logs/*
 !logs/ddlc_nude_redo/
 logs/ddlc_nude_redo/*
 !logs/ddlc_nude_redo/one_run_2026-12-10/
+# the run's runner program beside her data: the code and its notes only, never the megabytes of points and pictures
+!logs/ddlc_nude_redo/models/
+logs/ddlc_nude_redo/models/*
+!logs/ddlc_nude_redo/models/feature_points_test/
+logs/ddlc_nude_redo/models/feature_points_test/*
+!logs/ddlc_nude_redo/models/feature_points_test/*.py
+!logs/ddlc_nude_redo/models/feature_points_test/*.md
 
 # --- python and editor noise ---
 __pycache__/
