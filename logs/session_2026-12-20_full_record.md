@@ -178,3 +178,23 @@ On yuri's FROM the capture finds 2 masses thrown outward and down, the widest ro
 **Questions.** Q307 (who draws the outline) and Q308 (clips in or out of the mask) were deleted by the user's override; Q309 was answered FROM only - the hair comes from the FROM image onto every later card and into the stage 4 render, and the manuals of every file, tool and process are read before the code; Q310 was answered with the same words (the limits are settled inside that work) and an answer of option 3 was taken early and undone.
 
 **The research, delivered as asked, with no change made.** Five routes were checked against the manuals and the tool list: Qwen's own reference edit (TextEncodeQwenImageEditPlus, image1 to image3, present); reference plus the captured hair mask through the union node; a hair-detail LoRA for Qwen (real ones exist, files missing, the shelf only knows SDXL families); lineart or scribble as a structure guide (the preprocessors are installed, the union has the modes); a depth map (the tool is present, the harness's depth branch is unfed). IP-Adapter has no Qwen support in this install, so it would mean a different painter. LoRAs are style, not this woman's hair, so they belong with a reference or a mask. The measured reading to carry: words and a mask alone joined her clumps, so the shape has to come from a picture (reference edit) or a lineart.
+
+## 16. The four cells: run 2's lever against the LoRA, one seed (2026-12-22)
+
+The user chose to separate the two things that differed between run 2 and try 08, and run the cross of them: 1 no lever
+and no LoRA, 2 run 2's lever and no LoRA, 3 no lever and the LoRA, 4 both. One seed (20261216) in all four, the hair pass
+and the dropped map in all four, nothing else touched. Step 4a gained three switches for it - 
+un2 / 
+orun2, 
+olora,
+and seed= - and each card and record line names its own two switches, so no try can be mistaken for another. The four
+pictures are kept as keep_quad_1_nolever_nolora.png through keep_quad_4_lever_lora.png and labelled on one sheet,
+_quad_labelled.png.
+
+What came of it: cell 3 is try 08's own settings and repeats its numbers (missing 1, the near wrist unread; hidden yet
+painted 3), so the job is repeatable. The LoRA is what holds the view - without it the output scan cannot name a facing at
+all (unclear), the far hand comes into view at her right and hidden-yet-painted rises to 9; with it the picture holds a
+side or three-quarter view, the far arm stays out, and the count is 3 (far breast, hip width, crotch). But the LoRA also
+costs detail: the far foot is missing in both LoRA cells, and the toes and fingers that are crisp without it are soft with
+it. Run 2's lever made no difference the checks can see: cells 1 and 2 have the same numbers, and 3 and 4 differ only by
+the near wrist being unread in 3.

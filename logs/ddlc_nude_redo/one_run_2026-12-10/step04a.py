@@ -36,7 +36,8 @@ SKEL = pm.record_skeleton(rec, os.path.join(HERE, NAME + ".points.json"), kt.SIZ
 WORDS = open(os.path.join(OUT, "step03b_words.txt"), encoding="utf-8").read()      # the prompt, written by 3b
 LORA = "qwen_image_2.1\\multiple_angles_step1000.safetensors"      # the angle LoRA, only while it is on disk
 LORA_TRIGGER = "<mva> back-left quarter view"                        # its own word for a back turn to the left
-if os.path.isfile(os.path.join(r"F:\Apps\freedom_system\REPO_comfyUI\models\loras", LORA)):
+LORA_ON = "nolora" not in sys.argv[1:]                               # a try can be run with the LoRA taken off
+if LORA_ON and os.path.isfile(os.path.join(r"F:\Apps\freedom_system\REPO_comfyUI\models\loras", LORA)):
     WORDS = LORA_TRIGGER + ", " + WORDS
 else:
     LORA = None
@@ -46,9 +47,23 @@ kt.setup_size(NAME)
 kt.POSE = {"words": WORDS, "notice": items, "facing": pose.get("facing"), "hip_y": pose.get("hip_y"),
            "hip_w": pose.get("hip_w"), "mound_y": pose.get("mound_y"), "skeleton": SKEL}
 
-TRY = "upto50d%02d" % (int(sys.argv[1]) if len(sys.argv) > 1 else 1)      # a try number can be given; 01 otherwise
+ARG = sys.argv[1:]
+TRY = "upto50d%02d" % (int(ARG[0]) if ARG and ARG[0].isdigit() else 1)      # a try number can be given; 01 otherwise
+SWITCH = {a for a in ARG if "=" not in a}
+SEED = next((int(a.split("=", 1)[1]) for a in ARG if a.startswith("seed=")), None)
+RERUN2 = "run2" in SWITCH            # try 04's own lever: the control's window 0-0.2, the don't-want words kept
 spec = dict(kt.NEW[TRY])                     # the try table's own settings and seed for try 01
+if RERUN2:
+    spec["window"] = "0-0.2"
+else:
+    spec["window"] = "0-0.3"                 # try 08's lever: the default window and the don't-want words removed
+    spec["neg"] = []
+if SEED is not None:
+    spec["seed"] = SEED
 spec["mask_image"] = None
+LEVERS_TXT = "run 2's lever (window 0-0.2, don't-want words kept)" if RERUN2 else \
+    "no run 2 lever (window 0-0.3, don't-want words removed)"
+LORA_TXT = "LoRA on" if (LORA_ON and LORA) else "no LoRA"
 
 
 def clean(temps):
@@ -111,6 +126,7 @@ b = ImageFont.truetype("arial.ttf", 22)
 probe = ImageDraw.Draw(Image.new("RGB", (8, 8)))
 HEAD = [("STEP 4a  -  the first pass, the feet pass, the output's own scan and the checks", b, (0, 0, 0)),
         ("Built from the record and her saved points: no finder runs, her FROM picture is never scanned.", f, (60, 60, 60)),
+        ("this try: %s | %s" % (LEVERS_TXT, LORA_TXT), f, (0, 90, 0)),
         ("try %s   seed %s   control %s   strength %s   window %s   cfg %s"
          % (TRY, spec.get("seed"), spec.get("control"), spec.get("strength"), spec.get("window"), spec.get("cfg")),
          s, (60, 60, 60)),
@@ -169,6 +185,7 @@ else:
 out.save(os.path.join(OUT, "step04a_first_pass.jpg"), quality=93)
 
 carry.write("4a", ["hair pass %s in %d s over the captured mask" % (hstatus, hsecs),
+                   "this try: %s | %s" % (LEVERS_TXT, LORA_TXT),
                    "try %s, seed %s, control %s strength %s window %s cfg %s, built from the record with no FROM scan"
                    % (TRY, spec.get("seed"), spec.get("control"), spec.get("strength"), spec.get("window"),
                       spec.get("cfg")),
