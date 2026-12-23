@@ -33,6 +33,7 @@ DROP_LINES = ["%s off the map - %s" % (p, pl) for p, pl in pm.drops(items)]    #
 HIDE = pm.dropped_joints(items)
 pose["_hide"] = HIDE
 SKEL = pm.record_skeleton(rec, os.path.join(HERE, NAME + ".points.json"), kt.SIZEW, kt.SIZEH)   # no dot for a drop
+FROM_PIC = json.load(open(os.path.join(HERE, NAME + ".points.json"), encoding="utf-8"))["picture"]
 WORDS = open(os.path.join(OUT, "step03b_words.txt"), encoding="utf-8").read()      # the prompt, written by 3b
 # no LoRA is loaded: the angle LoRA was uninstalled on 2026-12-22 and the map and the words carry the angle alone
 
@@ -46,6 +47,12 @@ TRY = "upto50d%02d" % (int(ARG[0]) if ARG and ARG[0].isdigit() else 1)      # a 
 SWITCH = {a for a in ARG if "=" not in a}
 SEED = next((int(a.split("=", 1)[1]) for a in ARG if a.startswith("seed=")), None)
 RERUN2 = "run2" in SWITCH            # try 04's own lever: the control's window 0-0.2, the don't-want words kept
+ROUTE = next((a for a in ("refmask", "lineart", "hairlora", "ref") if a in SWITCH), "")
+ROUTE_TXT = {"": "no route: words and the mask alone",
+             "ref": "route 1: her picture handed whole as the reference",
+             "refmask": "route 2: the reference over the hair mask only",
+             "lineart": "route 3: a lineart of her hair as the control picture",
+             "hairlora": "route 4: the Krea2 detail LoRA over the hair mask"}[ROUTE]
 spec = dict(kt.NEW[TRY])                     # the try table's own settings and seed for try 01
 if RERUN2:
     spec["window"] = "0-0.2"
@@ -57,6 +64,29 @@ if SEED is not None:
 spec["mask_image"] = None
 LEVERS_TXT = "run 2's lever (window 0-0.2, don't-want words kept)" if RERUN2 else \
     "no run 2 lever (window 0-0.3, don't-want words removed)"
+REF = None
+if ROUTE in ("ref", "refmask"):      # her own picture, whole, as a reference in slot 1
+    REF = FROM_PIC
+    WORDS = ("Her hair is exactly as in image 1: the same colour, the same length, the same way it falls, strand for "
+             "strand. ") + WORDS
+    if ROUTE == "ref":
+        spec["ref1"] = REF           # the reference goes into the first pass itself, over the whole picture
+
+
+def lineart_of(pic_path):
+    """Her own edges as a lineart picture, from the FROM, through the installed Realistic Lineart preprocessor, kept
+    inside her hair alone."""
+    import shutil
+    _, bsrc, brun = fp.base_job(NAME)
+    name_in = "fpt_keep_la_in.png"
+    shutil.copy(pic_path, os.path.join(fp.REPO, "input", name_in))
+    job = {"1": {"class_type": "LoadImage", "inputs": {"image": name_in}},
+           "2": {"class_type": "LineArtPreprocessor",
+                 "inputs": {"image": ["1", 0], "coarse": "disable", "resolution": 1536}},
+           "3": {"class_type": "SaveImage", "inputs": {"images": ["2", 0],
+                                                       "filename_prefix": "feature_points_test/la"}}}
+    made, _secs, _status, _ = fp.queue(job, bsrc, brun, ["3"])
+    return Image.open(made["3"]).convert("L")
 
 
 def clean(temps):
@@ -87,11 +117,21 @@ shutil.copy(first, pic)
 # 2b. the hair pass: the captured hair mask steers one more round over the hair alone
 hname = str(((rec.get("pose") or {}).get("hair_mask")) or (NAME + ".hair_mask.png"))   # a later scan may drop the key
 hm = os.path.join(OUT, hname)
-if hname and os.path.isfile(hm):
+if hname and os.path.isfile(hm) and ROUTE != "ref":
     band = np.asarray(Image.open(hm).convert("L").resize((kt.SIZEW, kt.SIZEH), Image.LANCZOS))
     hair_words = [s for s in WORDS.split(". ") if "hair" in s.lower()][:2]
     hspec = {"control": "skeleton", "strength": 0.25, "window": "0-1", "cfg": 2.5, "mask_image": band,
              "ctl_inpaint": True, "denoise": 0.55, "neg": spec.get("neg"), "words": hair_words}
+    if ROUTE == "refmask":
+        hspec["ref1"] = REF
+        hair_words.append("Her hair is exactly as in image 1.")
+    elif ROUTE == "hairlora":
+        hspec["lora"] = "qwen_image_2.1\\krea2_film_texture_qwen21_r64.safetensors"
+    elif ROUTE == "lineart":
+        la = lineart_of(FROM_PIC)                       # her own edges, from the FROM
+        la = la.resize((kt.SIZEW, kt.SIZEH), Image.LANCZOS)
+        keep_in = np.asarray(la, np.float32) * (band > 128)     # only her hair's edges
+        hspec["control_image"] = Image.fromarray(keep_in.clip(0, 255).astype(np.uint8)).convert("RGB")
     hp, hsrc, hrun, htemps = kt.job(NAME, TRY + "h", hspec, picture=first)
     hmade, hsecs, hstatus, _ = fp.queue(hp, hsrc, hrun, ["9205"])
     clean(htemps)
@@ -115,7 +155,7 @@ b = ImageFont.truetype("arial.ttf", 22)
 probe = ImageDraw.Draw(Image.new("RGB", (8, 8)))
 HEAD = [("STEP 4a  -  the first pass, the feet pass, the output's own scan and the checks", b, (0, 0, 0)),
         ("Built from the record and her saved points: no finder runs, her FROM picture is never scanned.", f, (60, 60, 60)),
-        ("this try: %s | no LoRA is loaded" % LEVERS_TXT, f, (0, 90, 0)),
+        ("this try: %s | %s | no LoRA is loaded" % (LEVERS_TXT, ROUTE_TXT), f, (0, 90, 0)),
         ("try %s   seed %s   control %s   strength %s   window %s   cfg %s"
          % (TRY, spec.get("seed"), spec.get("control"), spec.get("strength"), spec.get("window"), spec.get("cfg")),
          s, (60, 60, 60)),
@@ -174,7 +214,7 @@ else:
 out.save(os.path.join(OUT, "step04a_first_pass.jpg"), quality=93)
 
 carry.write("4a", ["hair pass %s in %d s over the captured mask" % (hstatus, hsecs),
-                   "this try: %s | no LoRA is loaded" % LEVERS_TXT,
+                   "this try: %s | %s | no LoRA is loaded" % (LEVERS_TXT, ROUTE_TXT),
                    "try %s, seed %s, control %s strength %s window %s cfg %s, built from the record with no FROM scan"
                    % (TRY, spec.get("seed"), spec.get("control"), spec.get("strength"), spec.get("window"),
                       spec.get("cfg")),

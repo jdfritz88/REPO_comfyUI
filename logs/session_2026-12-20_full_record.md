@@ -214,3 +214,28 @@ and record line say
 o LoRA is loaded. The picture is the same kind as cells 1 and 2 - a three-quarter view with her far
 hand in view and both feet, toes sharp - with the output scan facing unclear, missing 0, hidden yet painted 9, clothes 0
 px, faults 0. Uninstall complete, and the job unchanged in everything the checks can see.
+
+## 18. The four hair routes tried, one seed (2026-12-22, user's order)
+
+The user chose all four of Q314's routes and asked for them labelled. Each is a switch on 4a (
+ef, 
+efmask, lineart,
+hairlora) and each is named on its own card and record line; the harness gained three openings - a reference slot that
+survives when asked for, a control picture that can be something other than the skeleton, and a per-try LoRA. All four ran
+on seed 20261216 with today's settings and no run 2 lever, so the route is the only difference.
+
+Route 4's file: qwen_image_2.1\krea2_film_texture_qwen21_r64.safetensors, 304 MB, from Civitai (Qwen-Image 2.1 - Krea2
+35mm Film Texture & Realism LoRA v1.0, version 3416647, base Qwen 2.1) - licence allows commercial use, selling and
+merging and needs no credit. The Civitai access token had expired, so it was renewed by its refresh token first (the
+civitai-cli client, the same sign-in the start file uses) and the download followed the 307 to S3 without the auth
+header, which S3 refuses alongside its own signature.
+
+The result, plainly: **only route 1 moved the hair.** It brought her clumps and loose thrown strands back, at the cost of
+a soft, painterly picture and a pull toward her FROM look. Routes 2, 3 and 4 changed almost nothing - the hair stays one
+curtain, route 3 adding two thin wisps - and **all four report the same numbers**: facing unclear, missing 0, hidden yet
+painted 9, clothes 0 px, faults 0. So the checks cannot tell the routes apart at all; the difference lives only where no
+check looks yet, in the hair's look. Routes 2, 3 and 4 all run inside the hair-only pass, which repaints at 0.55 denoise
+with two hair sentences as its words, and that pass is the common reason none of them bit: route 1 is the only one that
+painted the whole picture.
+
+Pictures kept as keep_route_1_whole_reference.png to keep_route_4_detail_lora.png, labelled on _routes_labelled.png.
