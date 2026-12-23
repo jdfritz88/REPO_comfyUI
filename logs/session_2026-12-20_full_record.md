@@ -198,3 +198,19 @@ side or three-quarter view, the far arm stays out, and the count is 3 (far breas
 costs detail: the far foot is missing in both LoRA cells, and the toes and fingers that are crisp without it are soft with
 it. Run 2's lever made no difference the checks can see: cells 1 and 2 have the same numbers, and 3 and 4 differ only by
 the near wrist being unread in 3.
+
+## 17. The angle LoRA uninstalled completely (2026-12-22, user's order)
+
+models\loras\qwen_image_2.1\multiple_angles_step1000.safetensors (153 MB) went to the Recycle Bin through the helper (OK, its
+restore path named), the loader and its trigger <mva> back-left quarter view came out of 4a, and the 
+olora switch
+went with them - so no try can load it again by accident, and no switch is left to test. No saved info entry anywhere
+under user\default named the file, so nothing else went stale. steps.md 4a and the playbook's upto50e draft now state
+that no LoRA is loaded and that the map and the words carry the angle alone. NSFW_Qwen_Lora_qwen_image_2.1 stays: it is
+a different file, used by the v05 workflow, not by this run.
+
+The control: try 13, the same seed as the four cells, with the LoRA gone. The job went through with no LoRA and its card
+and record line say 
+o LoRA is loaded. The picture is the same kind as cells 1 and 2 - a three-quarter view with her far
+hand in view and both feet, toes sharp - with the output scan facing unclear, missing 0, hidden yet painted 9, clothes 0
+px, faults 0. Uninstall complete, and the job unchanged in everything the checks can see.

@@ -34,13 +34,7 @@ HIDE = pm.dropped_joints(items)
 pose["_hide"] = HIDE
 SKEL = pm.record_skeleton(rec, os.path.join(HERE, NAME + ".points.json"), kt.SIZEW, kt.SIZEH)   # no dot for a drop
 WORDS = open(os.path.join(OUT, "step03b_words.txt"), encoding="utf-8").read()      # the prompt, written by 3b
-LORA = "qwen_image_2.1\\multiple_angles_step1000.safetensors"      # the angle LoRA, only while it is on disk
-LORA_TRIGGER = "<mva> back-left quarter view"                        # its own word for a back turn to the left
-LORA_ON = "nolora" not in sys.argv[1:]                               # a try can be run with the LoRA taken off
-if LORA_ON and os.path.isfile(os.path.join(r"F:\Apps\freedom_system\REPO_comfyUI\models\loras", LORA)):
-    WORDS = LORA_TRIGGER + ", " + WORDS
-else:
-    LORA = None
+# no LoRA is loaded: the angle LoRA was uninstalled on 2026-12-22 and the map and the words carry the angle alone
 
 # the job is built from the record and her saved points only - no finder runs here (no map_pose)
 kt.setup_size(NAME)
@@ -63,7 +57,6 @@ if SEED is not None:
 spec["mask_image"] = None
 LEVERS_TXT = "run 2's lever (window 0-0.2, don't-want words kept)" if RERUN2 else \
     "no run 2 lever (window 0-0.3, don't-want words removed)"
-LORA_TXT = "LoRA on" if (LORA_ON and LORA) else "no LoRA"
 
 
 def clean(temps):
@@ -76,10 +69,6 @@ def clean(temps):
 
 # 1. the first pass
 p, src, run_dir, temps = kt.job(NAME, TRY, spec)
-if LORA and "9603" in p:                                  # the LoRA sits under the control patch, never over it
-    p["9604"] = {"class_type": "LoraLoaderModelOnly",
-                 "inputs": {"model": p["9603"]["inputs"]["model"], "lora_name": LORA, "strength_model": 0.8}}
-    p["9603"]["inputs"]["model"] = ["9604", 0]
 made, secs, status, _ = fp.queue(p, src, run_dir, ["9205"])
 clean(temps)
 first = os.path.join(KEEP, "%s.%s.to.png" % (NAME, TRY))
@@ -126,7 +115,7 @@ b = ImageFont.truetype("arial.ttf", 22)
 probe = ImageDraw.Draw(Image.new("RGB", (8, 8)))
 HEAD = [("STEP 4a  -  the first pass, the feet pass, the output's own scan and the checks", b, (0, 0, 0)),
         ("Built from the record and her saved points: no finder runs, her FROM picture is never scanned.", f, (60, 60, 60)),
-        ("this try: %s | %s" % (LEVERS_TXT, LORA_TXT), f, (0, 90, 0)),
+        ("this try: %s | no LoRA is loaded" % LEVERS_TXT, f, (0, 90, 0)),
         ("try %s   seed %s   control %s   strength %s   window %s   cfg %s"
          % (TRY, spec.get("seed"), spec.get("control"), spec.get("strength"), spec.get("window"), spec.get("cfg")),
          s, (60, 60, 60)),
@@ -185,7 +174,7 @@ else:
 out.save(os.path.join(OUT, "step04a_first_pass.jpg"), quality=93)
 
 carry.write("4a", ["hair pass %s in %d s over the captured mask" % (hstatus, hsecs),
-                   "this try: %s | %s" % (LEVERS_TXT, LORA_TXT),
+                   "this try: %s | no LoRA is loaded" % LEVERS_TXT,
                    "try %s, seed %s, control %s strength %s window %s cfg %s, built from the record with no FROM scan"
                    % (TRY, spec.get("seed"), spec.get("control"), spec.get("strength"), spec.get("window"),
                       spec.get("cfg")),
@@ -195,7 +184,6 @@ carry.write("4a", ["hair pass %s in %d s over the captured mask" % (hstatus, hse
                    % (len(chk["faults"]), len(chk["missing_shown"]), len(chk["extra_shown"]), chk["clothes"],
                       chk["perfect"]),
                    "moved %s px on average" % moved.get("mean_moved_px"),
-                   "lora %s at 0.8, trigger '%s'" % (LORA or "none", LORA_TRIGGER if LORA else "none"),
                    "skeleton acknowledged from 3a: %d bones drawn in 3a's own places, unchanged, no rescan" % BONES,
                    "map handed to the paint: %d joints dropped as received, no dot and no bone for any of them" % len(HIDE)]
             + ["dropped: " + ln for ln in DROP_LINES] + NOSHOW, [])
