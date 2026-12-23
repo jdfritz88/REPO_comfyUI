@@ -1,4 +1,4 @@
-3b word coverage, 2026-12-22T11:53:57
+3b word coverage, 2026-12-23T14:41:00
 answers on the record: 44, each answered in the words or on 3c's list
 
   accessory, dark clip seen      on 3c: all 2 places stated
@@ -6,7 +6,7 @@ answers on the record: 44, each answered in the words or on 3c's list
   accessory, red       seen      on 3c: all 2 places stated
   chin down / up       not seen  said: chin is level
   crop                 not seen  said: whole body fits in the picture
-  crotch               hidden    said: crotch
+  crotch               unseen    said: crotch
   far breast           not seen  said: far breast is hidden
   far ear              not seen  said: far ear is hidden
   far elbow            not seen  said: far elbow is hidden
@@ -40,10 +40,10 @@ answers on the record: 44, each answered in the words or on 3c's list
   sitting              not seen  said: standing upright
   turn side            seen      said: head is turned to the picture left
 
-B20 - every tagged part in the own lines of 3 and 3b
+B20 - every tagged part in the own lines of 3b and 3c
   tagged parts: 13, each owed in all three blocks
 
-dropped joints: 6, each owed a compensation and an own line in 3a, 3b and 3c
+dropped joints: 6, each owed a compensation and an own line in 3b, 3c and 3d
 
 places that carry an answer: 101 (the 44 answers above, plus their own-line places)
 VERDICT: PASS - every answer is said

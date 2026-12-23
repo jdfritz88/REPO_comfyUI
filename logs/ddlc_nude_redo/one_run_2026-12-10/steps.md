@@ -1,6 +1,6 @@
 # One run, step by step - the rewritten steps (2026-12-10, 2d split 2026-12-11, hips and thighs 2f on 2026-12-19)
 
-The stages are numbered and the numbering is fixed: stage 1 is the FROM and anything before 2a, lettered 1a onward; every 2x item is stage 2; every 3x item is stage 3; everything after is stage 4, lettered 4a onward.
+The stages are numbered and the numbering is fixed: stage 1 is the FROM and anything before 2a, lettered 1a onward; every 2x item is stage 2; every 3x item is stage 3; everything after is stage 4, lettered 4b onward.
 
 Each step is approved before the next.
 
@@ -16,10 +16,9 @@ Each step is approved before the next.
    its head.
 2b. **2b - the face, read first.** The head or face is cropped, enlarged, read, and its points are put back on the
    picture. A turned-away face keeps its head box; the face points are then absent and the items are "not seen".
-   **The head's direction is decided here**, from the face alone - the way the nose points, else the far eye the other way - and written down as 2b's own answer `turn side` with a state and its reason; it is carried by every later step, said by 3b, used by 3a's face dots and sent by 4a like any other stage 2 answer, with no code of its own. **It also drops the far eye and the far ear here**, as its own answers (`drop, far eye`, `drop, far ear`): the far side of her head is behind the turn, so each answer carries its place in words and the joint numbers it takes off the map (the far eye's dot and the two head corners on that side), and no later step works them out again. **Whatever body finder 2a picked reads this result before it starts** (user, 2026-12-12): the head box seeds its
+   **The head's direction is decided here**, from the face alone - the way the nose points, else the far eye the other way - and written down as 2b's own answer `turn side` with a state and its reason; it is carried by every later step, said by 3c, used by 3b's face dots and sent by 4b like any other stage 2 answer, with no code of its own. **It also drops the far eye and the far ear here**, as its own answers (`drop, far eye`, `drop, far ear`): the far side of her head is behind the turn, so each answer carries its place in words and the joint numbers it takes off the map (the far eye's dot and the two head corners on that side), and no later step works them out again. **Whatever body finder 2a picked reads this result before it starts** (user, 2026-12-12): the head box seeds its
    person crop, so a turned-away body still gets a body-shaped box, and the chin and head height place the waist and hip
    when the body finder has no hip points. No body finder runs before the face.
-2c. **2c - her hair.** The hair is found on her own picture by the hair colour her specs give, inside her outline, and the hair region and the way it falls are drawn on the card. Answers: the hair's colour, its length (shoulder, chest, waist, hip or longer), the side it falls on, whether it lies over her face, over a shoulder, over a breast or down her back, and every loose strand. The card and the record say each one with its state and its reason; the words of 3b and the paint of 4a take their hair sentences from here, and no later step looks for hair again.
 2d. **2d - the body below the shoulders.** One read, one card: the body finder gives the waist's bend side, the hip edge
    side, the legs and the planted foot, and they stay here. 2d places nothing and names no hip.
 2e. **2e - her two arms, joint by joint.** Shoulder, elbow, wrist and hand, on each side, each its own number - the arm
@@ -50,35 +49,37 @@ Each step is approved before the next.
 2i. **2i - the accessory places.** Each named item is searched with Grounding DINO by its colour and name, inside a
    place patch built from her own eyes and head, with a colour test in the same patch as the fallback (her skin and
    hair excluded). One answer per item: seen at a place, or not seen.
-2j. **2j - the assembled scan, built on the record.** 2j reads the record first and carries every 2b-2i answer in as it
+2j. **2j - her hair.** The hair is found on her own picture, inside her outline, by measurement only and with no learned model: seeds from colour bunches of her crown and the masses beside her head; sure background from her outline's outside, her clothes mask, the skin of her face and the two clip boxes from 2i (the step just before, the accessory places); a grabCut cut in mask mode at 768 dots on the long side; K-means
+   cleanup against the paper's brightness and colour-band limits; then only what reaches her crown, or what runs with the strand direction above 0.55, survives; specks out, small holes in; a guided-filter matte over the edge band. It answers her hair colour, length, side, the four places it lies, the loose strands, the spread and the direction, each with its own state and reason, draws the captured outline and one line per mass on its card, and writes the soft and the hard mask beside the run's pictures. **It is coded exactly like every other reading step** - the same carry of the step before, the same carried block and every earlier mark on its card, the same `carry.item_lines()` for its own answers and `carry.write()` for its own block. No later step looks for hair again: the words of 3c and the paint of 4b take her hair from these answers and from her picture.
+2k. **2k - the assembled scan, built on the record.** 2k reads the record first and carries every 2b-2j answer in as it
     stands. It then scans the FROM for the parts no earlier stage covers - far ear, far breast, mouth, hair over face,
     chin, crop, mound, posture, the colour items - and adds those. A carried answer is never overwritten and never
     added to: when a fresh answer disagrees, the fresh answer is deleted and the carried one stands. The record is
     merged, never rebuilt.
-    **Coverage is part of the step:** the 2j card names 2a's kind and all three finders it queued, every carried item
-    from 2b to 2i with all of its fields, 2j's own line, and the deleted list. A stage that cannot be seen on the card is
-    a fault, so 2j checks the coverage itself and says which stage is missing.
+    **Coverage is part of the step:** the 2k card names 2a's kind and all three finders it queued, every carried item
+    from 2b to 2j with all of its fields, 2k's own line, and the deleted list. A stage that cannot be seen on the card is
+    a fault, so 2k checks the coverage itself and says which stage is missing.
 3. **3 - the skeleton, the words and the specs**, in three parts:
-    - **3a - the skeleton:** bones drawn from the saved stage 2 record at full size on her body. The drawer follows
+    - **3b - the skeleton:** bones drawn from the saved stage 2 record at full size on her body. The drawer follows
       2a's answer: `skeleton_draw()` for an illustration, which takes knees and ankles from the record, or
-      `skeleton_photo()` for a photo, which keeps the outline strip, the cross rule and the foot stubs. Stage 3a
+      `skeleton_photo()` for a photo, which keeps the outline strip, the cross rule and the foot stubs. Stage 3b
       measures nothing itself. **It states every part tagged as not showing from 2b to 2j (B20), in its own words,
       its own record lines and a MUST NOT BE PAINTED block, no exceptions.** The recorded places go in as they are - no push, no stretch, no hip clamp. **It draws from the drop answers it received (2b and 2e) and never works a drop out again:** a dropped joint keeps no dot, and no bone is drawn to it; every dropped part stands in an OFF THE MAP block and an own record line, one per part, with its place and its joints. **It also writes her pose as four clauses - head, shoulders, hips, feet - from their own answers, as a CLAUSES block and its own record lines.**
-    - **3b - the words:** the pose said in both directions, using the states from stage 2, and every part tagged
+    - **3c - the words:** the pose said in both directions, using the states from stage 2, and every part tagged
       as not showing from 2b to 2j is said the same way - its own sentences, its own record lines, a MUST NOT BE
-      PAINTED block - no exceptions (B20). **The same four clauses stand in its words and on its card; no level or spread is claimed that nothing measured, and a collapsed pair of points is said as one part behind the other.** **Every dropped joint the record hands on gets a compensation sentence of its own** - the place from that drop's own answer, then "nothing of it comes past her outline" - said in the words, printed in an OFF THE MAP block and written as its own record line; a shoulder pair narrower than 0.6 of her hip width is a side view and opens the words edge-on. **It draws 3a's bones from the carried marks and acknowledges the skeleton** - the count, 3a's own
+      PAINTED block - no exceptions (B20). **The same four clauses stand in its words and on its card; no level or spread is claimed that nothing measured, and a collapsed pair of points is said as one part behind the other.** **Every dropped joint the record hands on gets a compensation sentence of its own** - the place from that drop's own answer, then "nothing of it comes past her outline" - said in the words, printed in an OFF THE MAP block and written as its own record line; a shoulder pair narrower than 0.6 of her hip width is a side view and opens the words edge-on. **It draws 3b's bones from the carried marks and acknowledges the skeleton** - the count, 3b's own
       places, unchanged, no rescan - in a SKELETON block and an own record line.
-    - **3c - her specs:** her entry from EACH WOMAN'S SPECS, rule C12, with three decisions on it. The accessory takes
+    - **3d - her specs:** her entry from EACH WOMAN'S SPECS, rule C12, with three decisions on it. The accessory takes
       its name from C12 and its place from 2i: a place is stated where 2i says the accessory is seen, and the accessory
       is stated as not seen where 2i says so, that temple said bare. 3c carries her hair colour only - the hair's shape
       and place belong to 3b. **It acknowledges every part tagged as not showing (B20) - the whole set, with its
-      tag and reason - and forces no spec line on one; a spec whose part is tagged says so in place. It acknowledges every dropped joint too, each with its own line, and forces no spec on one.** **It draws 3a's bones from the carried marks and acknowledges the skeleton** - count, 3a's
+      tag and reason - and forces no spec line on one; a spec whose part is tagged says so in place. It acknowledges every dropped joint too, each with its own line, and forces no spec on one.** **It draws 3b's bones from the carried marks and acknowledges the skeleton** - count, 3b's
       places, unchanged, no rescan - in a SKELETON block and an own record line. Her skin is stated in colour words only, pointing at picture 1; the triple is out. The accessory answers come from the record's own accessories entry - the same one 2j reads - so there is one copy.
-4a. The first pass, the feet pass, the output's own scan and the checks. **The job is built from the record and her saved points only - no finder runs at 4a, her FROM picture is never scanned - and the map it hands the paint is drawn from the record with every dropped joint left off it, dot and bone, its card naming each drop** **No LoRA is loaded** - the angle LoRA was uninstalled on 2026-12-22 and the map and the words carry the angle alone. - and the four jobs follow the playbook's settings for try 01. It acknowledges the skeleton (B20) and writes its own result lines.
-4b. **4b - the mound.** No mound finder exists yet, so the mound carries a state only - "not seen" from behind or
+4b. The first pass, the feet pass, the output's own scan and the checks. **Her whole FROM picture is handed to the paint in the reference slot, with the words opening on it, and the job is otherwise built from the record and her saved points only - no finder runs at 4b, her FROM picture is never scanned - and the map it hands the paint is drawn from the record with every dropped joint left off it, dot and bone, its card naming each drop** **The hair goes in as her own picture:** the whole FROM is loaded into the reference slot (image 1), the words open with "Her hair is exactly as in image 1", no mask rides with the job and no hair-only pass runs, so the hair's shape comes from her picture and not from words. **No LoRA is loaded** - the angle LoRA was uninstalled on 2026-12-22 and the map and the words carry the angle alone. The four jobs follow the playbook's settings for try 01. It acknowledges the skeleton (B20) and writes its own result lines.
+4c. **4c - the mound.** No mound finder exists yet, so the mound carries a state only - "not seen" from behind or
    cropped, else "not read" with that reason - and writes nothing else. Where a mound row is ever read the drawer
    prefers it over the joint row, printing both and naming the mound's as used.
-4c. The card and the verdict.
+4d. The card and the verdict.
 
 Never offer "pick an easier FROM": the pose must be taken as it comes.
 

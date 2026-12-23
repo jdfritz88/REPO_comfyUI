@@ -1,4 +1,4 @@
-"""Does 3b's word list say everything 2b to 3a answered - is any detail left out?
+"""Does 3c's word list say everything 2b to 3b answered - is any detail left out?
 
 Every answer on the record has an owner step (the step that gave it). 3b's job is to state every one of those answers as
 a sentence: a "not seen" or "hidden" answer becomes a sentence of what must stay hidden, a "seen" or given one becomes a
@@ -119,21 +119,21 @@ for name in sorted(items):
         faults.append("%s (%s): nothing says it" % (name, state))
         out.append("  %-20s %-9s LEFT OUT" % (name, state))
 
-# B20: the tagged parts must also stand in 3a's own block and in 3b's own block, never only in the carried lines
+# B20: the tagged parts must also stand in 3b's own block and in 3c's own block, never only in the carried lines
 out.append("")
-out.append("B20 - every tagged part in the own lines of 3 and 3b")
+out.append("B20 - every tagged part in the own lines of 3b and 3c")
 TAGS = ("unseen", "not seen", "hidden")
 blocks3 = rec["say"]
-b2i = [y for y in blocks3 if y["stage"] == "2j"][0]["lines"]
-b3 = [y for y in blocks3 if y["stage"] == "3"][0]["lines"]
-b3b = [y for y in blocks3 if y["stage"] == "3b"][0]["lines"]
-say3 = b3[len(b2i):]                 # 3's own lines: everything after what it was handed
-sayb = b3b[len(b3):]                 # 3b's own lines
+b2k = [y for y in blocks3 if y["stage"] == "2k"][0]["lines"]
+b3 = [y for y in blocks3 if y["stage"] == "3b"][0]["lines"]
 b3c = [y for y in blocks3 if y["stage"] == "3c"][0]["lines"]
-sayc = b3c[len(b3b):]                # 3c's own lines - it acknowledges the tagged set, forcing no spec
+say3 = b3[len(b2k):]                 # 3b's own lines: everything after what it was handed
+sayb = b3c[len(b3):]                 # 3c's own lines
+b3d = [y for y in blocks3 if y["stage"] == "3d"][0]["lines"]
+sayc = b3d[len(b3c):]                # 3d's own lines - it acknowledges the tagged set, forcing no spec
 tagged = [k for k in items if items[k].get("state") in TAGS]
 for name in sorted(tagged):
-    for label, own in (("3a", say3), ("3b", sayb), ("3c", sayc)):
+    for label, own in (("3b", say3), ("3c", sayb), ("3d", sayc)):
         hit = [ln for ln in own if (" " + name + " ") in ln and any(t in ln for t in TAGS)]
         if hit:
             covered += 1
@@ -142,10 +142,10 @@ for name in sorted(tagged):
             out.append("  %-20s MISSING from %s's own lines" % (name, label))
 out.append("  tagged parts: %d, each owed in all three blocks" % len(tagged))
 
-# the drop rule: every joint off the map owes its compensation sentence, and 3a, 3b and 3c each owe its own line
+# the drop rule: every joint off the map owes its compensation sentence, and 3b, 3c and 3d each owe its own line
 out.append("")
 drops = sorted(n for n in items if n.startswith("drop, "))
-out.append("dropped joints: %d, each owed a compensation and an own line in 3a, 3b and 3c" % len(drops))
+out.append("dropped joints: %d, each owed a compensation and an own line in 3b, 3c and 3d" % len(drops))
 for name in drops:
     part = name[len("drop, "):]
     place = str((items[name].get("why") or "")).split(" - ")[0]
@@ -155,8 +155,8 @@ for name in drops:
     else:
         faults.append("%s: no compensation sentence" % name)
         out.append("  %-20s MISSING compensation: %s" % (name, sentence))
-    for label, own, need in (("3a", say3, "dropped: " + part), ("3b", sayb, "compensation: Her " + part),
-                             ("3c", sayc, "acknowledged, dropped and compensated: " + part)):
+    for label, own, need in (("3b", say3, "dropped: " + part), ("3c", sayb, "compensation: Her " + part),
+                             ("3d", sayc, "acknowledged, dropped and compensated: " + part)):
         if [ln for ln in own if need in ln]:
             covered += 1
         else:

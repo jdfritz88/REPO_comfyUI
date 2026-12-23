@@ -140,8 +140,6 @@ def hip_items(pose, near, far, sure):
 # is the run order; carried() hands a step every answer owned by a step before it, word for word.
 OWNS = (
     ("2b", ("face", "turn side", "far eye", "drop, far eye", "far ear", "drop, far ear", "mouth", "chin down / up")),
-    ("2c", ("hair colour", "hair length", "hair side", "hair over face", "hair over shoulder", "hair over breast",
-            "hair down the back", "hair strands", "hair spread", "hair direction")),
     ("2d", ("crop", "far breast")),
     ("2e", ("near shoulder", "near elbow", "near wrist", "near hand",
             "far shoulder", "drop, far shoulder", "far elbow", "drop, far elbow", "far wrist", "drop, far wrist",
@@ -149,7 +147,9 @@ OWNS = (
     ("2f", ("hip height", "hip width", "near hip", "far hip", "near thigh", "far thigh")),
     ("2g", ("crotch",)),
     ("2h", ("accessory, light", "accessory, red", "accessory, dark clip")),
-    ("4b", ("mound",)),
+    ("2j", ("hair colour", "hair length", "hair side", "hair over face", "hair over shoulder", "hair over breast",
+            "hair down the back", "hair strands", "hair spread", "hair direction")),
+    ("4c", ("mound",)),
     ("posture", ("sitting", "lying")),
 )
 
@@ -1389,7 +1389,7 @@ def drops(items):
 
 def noshows(items):
     """Every answer tagged as not showing, as "name tag - reason", in the steps' own order (B20). Nothing is left out:
-    B20 makes each of 3a and 3b list the whole set in its own words and its own record lines."""
+    B20 makes each of 3b and 3c list the whole set in its own words and its own record lines."""
     order = {}
     for stage, names in OWNS:
         for n in names:
@@ -1477,7 +1477,7 @@ def compensations(pose, items):
 
 def record_skeleton(rec, points_path, size_w, size_h, bones=None):
     """The skeleton drawn from the record alone, her saved points exactly as they are and every dropped joint left off
-    the map. 3a's card and 4a's control picture both come from here, so what the paint is handed is the map the steps
+    the map. 3b's card and 4b's control picture both come from here, so what the paint is handed is the map the steps
     drew - never a fresh reading."""
     pose = dict(rec.get("pose") or {})
     pose["_hide"] = dropped_joints(rec.get("items") or {})

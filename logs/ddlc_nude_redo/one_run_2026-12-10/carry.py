@@ -27,7 +27,7 @@ def listed_steps(path=STEPS_MD):
 
 
 def listed_all(path=STEPS_MD):
-    """Every step steps.md lists, in its order: its numbered lines ('3. ') and its bold bullets ('- **3a - ...')."""
+    """Every step steps.md lists, in its order: its numbered lines ('3. ') and its bold bullets ('- **3b - ...')."""
     steps = []
     for line in open(path, encoding="utf-8").read().splitlines():
         m = re.match(r"^(\d+[a-z]?)\. ", line) or re.match(r"^\s*- \*\*(\d+[a-z]) - ", line)
@@ -40,13 +40,17 @@ def chain(path=STEPS_MD, folder=HERE):
     """The carrying chain: the list from 2b forward, for as long as every step of it has its program in this folder.
     The first listed step without a program ends the chain, so a listed step that is not built yet is not a gap."""
     steps = listed_all(path)
+    rest = steps[steps.index("2b"):]
     out = []
-    for s in steps[steps.index("2b"):]:
+    for i, s in enumerate(rest):
         if os.path.isfile(os.path.join(folder, "step0%s.py" % s)):
             out.append(s)
             continue
         if re.match(r"\d+", s).group(0) in out:      # a part with no program of its own, its stage's program carries it
             continue
+        ahead = rest[i + 1:]
+        if re.fullmatch(r"\d+", s) and ahead and ahead[0].startswith(s):
+            continue                                  # a stage line with no program, while its parts carry it
         break
     return tuple(out)
 
@@ -244,11 +248,11 @@ def print_clauses(draw, x, y, clauses, title_font, font, width):
 
 
 def print_skeleton_note(draw, x, y, bones, title_font, font, width):
-    """The SKELETON block: says the skeleton above is 3a's own data, in 3a's places, and that this step never rescans
-    her. B20's close makes 3b and 3c acknowledge it here and in their record lines."""
-    draw.text((x, y), "SKELETON - 3a's own data, acknowledged", fill=(0, 0, 0), font=title_font)
+    """The SKELETON block: says the skeleton above is 3b's own data, in 3b's places, and that this step never rescans
+    her. B20's close makes 3c and 3d acknowledge it here and in their record lines."""
+    draw.text((x, y), "SKELETON - 3b's own data, acknowledged", fill=(0, 0, 0), font=title_font)
     y += title_font.size + 6
-    for part in wrap(draw, "%d bones, drawn above in 3a's own places and unchanged; this step does not rescan her"
+    for part in wrap(draw, "%d bones, drawn above in 3b's own places and unchanged; this step does not rescan her"
                             % bones, font, width):
         draw.text((x, y), part, fill=(150, 40, 40), font=font)
         y += 18
@@ -257,8 +261,8 @@ def print_skeleton_note(draw, x, y, bones, title_font, font, width):
 
 def print_noshows(draw, x, y, lines, title_font, font, width, gap=18):
     """The MUST NOT BE PAINTED block: every part tagged as not showing, with its tag and reason, wrapped in the
-    panel. B20 makes 3a and 3b list the whole set here, no exceptions."""
-    draw.text((x, y), "MUST NOT BE PAINTED - every no-show answer from 2b to 2j, no exceptions",
+    panel. B20 makes 3b and 3c list the whole set here, no exceptions."""
+    draw.text((x, y), "MUST NOT BE PAINTED - every no-show answer from 2b to 2k, no exceptions",
               fill=(0, 0, 0), font=title_font)
     y += title_font.size + 8
     draw.text((x, y), "%d parts, each with the step that tagged it" % len(lines), fill=(90, 60, 0), font=font)
@@ -273,7 +277,7 @@ def print_noshows(draw, x, y, lines, title_font, font, width, gap=18):
 
 def print_dropped(draw, x, y, lines, title_font, font, width, gap=18):
     """The OFF THE MAP block: every part whose joints a drop answer took off the stick map, the joints it took, and the
-    place that stands in for it - or, on 3b, the compensation sentence itself. No dropped part is drawn."""
+    place that stands in for it - or, on 3c, the compensation sentence itself. No dropped part is drawn."""
     draw.text((x, y), "OFF THE MAP - every dropped joint, no dot and no bone", fill=(0, 0, 0), font=title_font)
     y += title_font.size + 8
     draw.text((x, y), "%d parts, each kept and carried from the step that dropped it" % len(lines), fill=(90, 60, 0),

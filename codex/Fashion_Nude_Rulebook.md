@@ -171,8 +171,8 @@ B12. **upto50d improves upto50c.** Needs as B11, plus the no-picture job. Every 
   1. The mapper still runs on the FROM and gives its words (C13-C15, both directions of the notice) and its skeleton.
      The FROM is read in steps before the job, each approved before the next: 2a the kind of picture and all three
      finders, 2b the face, 2d the body below the shoulders - waist, legs, foot, and the hips and thighs as their own items, the hip kept as two entries, a
-     height and a width - 2e both arms joint by joint, 2f the hip and thigh places, 2g the crotch, 2h the accessories, 2i their places, 2j the
-     posture and the assembled scan, 4b the mound. The record rule - every step from 2d to 2j carries every earlier answer word for word
+     height and a width - 2e both arms joint by joint, 2f the hip and thigh places, 2g the crotch, 2h the accessories, 2i their places, 2j the hair, 2j the
+     posture and the assembled scan, 4c the mound. The record rule - every step from 2d to 2k carries every earlier answer word for word
      and every earlier picture marking, starting with 2b's, and adds only its own - holds for every step and has no letter,
      because a rule is not a step (user, 2026-12-20). The waist, legs and foot stay in 2d and the hips and thighs are 2d's items
      too, the arm joints stay in 2e, and 2f places only what 2d read. **2a is the only picker**: it measures the FROM and answers
@@ -235,26 +235,26 @@ B19. **The colour check finds its places by the parts map, on both pictures.** E
 
 B20. **Every part tagged as not showing is stated by stage 3 itself, with no exceptions, and its joints come off the
   map.** A body part for which stage 2 wrote `unseen`, `not seen` or `hidden` (and the crop, the posture and the accessory
-  with the same tags) is listed by 3a, 3b and 3c in their own words, their own record lines and a MUST NOT BE PAINTED
+  with the same tags) is listed by 3b, 3c and 3d in their own words, their own record lines and a MUST NOT BE PAINTED
   block on the card, each part with its tag and its reason, prefixed with the step that tagged it. The carried block
   (every earlier line kept word for word) is not enough on its own: a part that shows nowhere but in the carried lines
-  counts as left out, and the step fails. 3a and 3b say each part as a sentence of what must stay hidden. 3c only
+  counts as left out, and the step fails. 3b and 3c say each part as a sentence of what must stay hidden. 3d only
   acknowledges the set: it names the part, its tag and its reason and forces no spec line on it, and a spec sentence
-  whose part is tagged says so in place instead of presenting the part as visible. 3b and 3c also acknowledge the
-  skeleton: 3a keeps its bones as marks, each of 3b and 3c draws them in 3a's own places and says so - the count, that
-  they are 3a's and unchanged, and that the step never rescans her - in its own words and its own record line. One copy
+  whose part is tagged says so in place instead of presenting the part as visible. 3c and 3d also acknowledge the
+  skeleton: 3b keeps its bones as marks, each of 3c and 3d draws them in 3b's own places and says so - the count, that
+  they are 3b's and unchanged, and that the step never rescans her - in its own words and its own record line. One copy
   of the list is built by `nodes.noshows()` and nothing else builds it (user, 2026-12-21).
   **A tagged part also comes off the stick map.** The stage that finds the part writes its drop as its own answer -
   `drop, <part>`, the state `dropped`, the joints it takes off the map kept as data on that answer, and the part's place
   in words (2b the far eye and the far ear, 2e the far arm) - and every later step carries it, so no step works a drop
-  out again. 3a draws from the drop answers it received: a dropped joint keeps no dot and no bone is drawn to it, each
-  drop being named in an OFF THE MAP block and its own record line. 3b gives every dropped part one compensation
+  out again. 3b draws from the drop answers it received: a dropped joint keeps no dot and no bone is drawn to it, each
+  drop being named in an OFF THE MAP block and its own record line. 3c gives every dropped part one compensation
   sentence - that part's place, then "nothing of it comes past her outline" - in its words, that block and its own
-  record lines. 3c and 4a acknowledge the drops, and the map 4a hands the paint is drawn from the record with every
+  record lines. 3d and 4b acknowledge the drops, and the map 4b hands the paint is drawn from the record with every
   dropped joint left off it, dot and bone. One copy is built by `nodes.drops()` and nothing else builds it (user,
   2026-12-22).
 
-B21. **Her hair is captured once, at 2c, by measurement only - no learned model - and every hair answer is written from it.** The capture seeds itself from colour bunches of her own crown and the masses beside her head, takes sure background from her outline, her clothes mask, her face skin and the clip boxes, cuts at half the working size with grabCut in mask mode, keeps the clusters near her hair with the paper's brightness and colour-band tests, keeps only what reaches the crown or runs with the strand direction, takes specks out and small holes in, and mattes the edge band with a guided filter. It writes a soft and a hard hair mask beside the run pictures, the shape answers (colour, length, side, the four places, strands, masses and spread, direction) as its own record lines and card outline, and the paint takes them from there; no later step looks for hair again and nothing of it is guessed by a model (user, 2026-12-22).
+B21. **Her hair is captured once, at 2j, by measurement only - no learned model - and every hair answer is written from it.** The capture seeds itself from colour bunches of her own crown and the masses beside her head, takes sure background from her outline, her clothes mask, her face skin and the clip boxes, cuts at half the working size with grabCut in mask mode, keeps the clusters near her hair with the paper's brightness and colour-band tests, keeps only what reaches the crown or runs with the strand direction, takes specks out and small holes in, and mattes the edge band with a guided filter. It writes a soft and a hard hair mask beside the run pictures, the shape answers (colour, length, side, the four places, strands, masses and spread, direction) as its own record lines and card outline, and the paint takes them from there; no later step looks for hair again and nothing of it is guessed by a model (user, 2026-12-22).
 
 B22. **Claude's questions are about the process, never about one character.** A per-character fact - a hair colour, a
   threshold that suits one picture, a habit of one drawing - is settled by Claude inside the process and named in the

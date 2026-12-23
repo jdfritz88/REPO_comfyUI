@@ -13,7 +13,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 RUN = os.path.dirname(os.path.abspath(__file__))
 STEPS = os.path.join(RUN, "steps.md")
 PORT = 8193
-ORDER_CARDS = {"4a": ["step04a_first_pass.jpg"] + sorted(os.path.basename(p) for p in glob.glob(os.path.join(RUN, "keep_run*.png")))}
+ORDER_CARDS = {"4b": ["step04b_first_pass.jpg"] + sorted(os.path.basename(p) for p in glob.glob(os.path.join(RUN, "keep_run*.png")))}
 
 
 def parse():
