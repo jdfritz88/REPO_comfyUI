@@ -96,7 +96,7 @@ Options:
 
 **Q315. Where does her body's turning come from, once the toes are read?** - Status: ANSWERED 2026-12-24 by the user, option 5 with their words: "the toes substep must not dictate the body by itself", then refined the same day: "keep whatever rules were already in place before we carved out feet to 2e. Move those rules to 2e. So whatever rules and code were already setup for the feet, you must keep them and not alter them. The purpose of carving out is to properly POSE the feet to match the FROM image. That is all." So every foot rule that existed before the carve - the shoe-edge facing rule, the planted and crossed foot read, the ankle dots and the drawn foot stubs, and the feet clause built from the planted word - moves into the new 2e unchanged and is not altered; the toes are read only to pose the feet.
 
-**Q316. Does a foot that is not showing join the drop steps?** - Status: OPEN
+**Q316. Does a foot that is not showing join the drop steps?** - Status: ANSWERED 2026-12-24 by the user, with their words: "whatever rules you have for shoulder, wrist, elbow, hands; use for near toes, near heel, far toes, far heel"
 What it is about: a drop is a body point taken off the map of her body points and replaced by a sentence in the words. Today's drops cover the far arm and the far eye and ear only. The new foot part can feed the same path for a foot answered hidden, unseen or not read.
 What is known: the drop path already exists and is proved by the keep check (the check that proves each part hands everything on): the eyes and ears and the far arm each get a drop, a compensation sentence and an acknowledgement in stage 3.
 Why it matters: it decides whether a foot out of view leaves the map bare and is spoken instead, or stays on the map as a dot in the wrong place.
@@ -106,7 +106,7 @@ Options:
 3. Yes, but only the far foot; the near foot keeps its dots.
 4. Anything you say instead.
 
-**Q317. Does 2d keep its planted-foot word once the feet answer the ground?** - Status: OPEN
+**Q317. Does 2d keep its planted-foot word once the feet answer the ground?** - Status: ANSWERED 2026-12-24 by the user, with their words: "whatever rules and code were already setup for the feet, you must keep them and not alter them"
 What it is about: 2d (step 2, part d, the body step) carries the fourth card row and record line 'planted foot' today, copied from the map reader's shoe rule. The new foot part will answer touching the ground or raised for each pair.
 What is known: the planted foot also drives the feet clause of her pose (the sentence piece describing her feet) and the weight sentence in the words.
 Why it matters: it decides whether the same fact is kept in two places or moves to its own part.
@@ -116,7 +116,7 @@ Options:
 3. 2d keeps the row, but only as a copy that must agree with the new answers.
 4. Anything you say instead.
 
-**Q318. Is touching the ground or raised an answer of its own per foot pair, or a field on the heel and toes answers?** - Status: OPEN
+**Q318. Is touching the ground or raised an answer of its own per foot pair, or a field on the heel and toes answers?** - Status: ANSWERED 2026-12-24 by the user, with their words: "The reason why Im keep the foot parts separate is because sometimes a toe can touch the ground while a heel is raise, like a fairy pose"
 What it is about: the order asks the finder to decide, for each pair, whether it touches the ground or is raised.
 What is known: every other fact in this run is an item with a state and a reason, and the card prints one row per item.
 Why it matters: an own item per pair is four more rows on every later card; a field keeps the card shorter but is not a state.
