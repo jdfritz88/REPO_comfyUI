@@ -93,3 +93,64 @@ Options:
 3. A lineart of her hair, taken from the FROM, as the guide picture of the hair pass.
 4. A hair-detail LoRA added to the words and the mask, downloaded first for Qwen 2.1 and licence-checked.
 5. Anything you say instead.
+
+**Q315. Where does her body's turning come from, once the toes are read?** - DELETED BY OVERRIDE 2026-12-24 (the user wrote "override delete q315"); it left the ledger and its place is not reused.
+
+**Q316. Does a foot that is not showing join the drop steps?** - Status: OPEN
+What it is about: a drop is a body point taken off the map of her body points and replaced by a sentence in the words. Today's drops cover the far arm and the far eye and ear only. The new foot part can feed the same path for a foot answered hidden, unseen or not read.
+What is known: the drop path already exists and is proved by the keep check (the check that proves each part hands everything on): the eyes and ears and the far arm each get a drop, a compensation sentence and an acknowledgement in stage 3.
+Why it matters: it decides whether a foot out of view leaves the map bare and is spoken instead, or stays on the map as a dot in the wrong place.
+Options:
+1. Yes - a foot that is not showing drops like the eye and the arm, with its own compensation sentence.
+2. No - feet always keep their dots, whatever their state.
+3. Yes, but only the far foot; the near foot keeps its dots.
+4. Anything you say instead.
+
+**Q317. Does 2d keep its planted-foot word once the feet answer the ground?** - Status: OPEN
+What it is about: 2d (step 2, part d, the body step) carries the fourth card row and record line 'planted foot' today, copied from the map reader's shoe rule. The new foot part will answer touching the ground or raised for each pair.
+What is known: the planted foot also drives the feet clause of her pose (the sentence piece describing her feet) and the weight sentence in the words.
+Why it matters: it decides whether the same fact is kept in two places or moves to its own part.
+Options:
+1. Yes - 2d keeps it as it is, and the new answers add to it.
+2. No - the word moves out of 2d and the weight sentence is built from the new ground answers.
+3. 2d keeps the row, but only as a copy that must agree with the new answers.
+4. Anything you say instead.
+
+**Q318. Is touching the ground or raised an answer of its own per foot pair, or a field on the heel and toes answers?** - Status: OPEN
+What it is about: the order asks the finder to decide, for each pair, whether it touches the ground or is raised.
+What is known: every other fact in this run is an item with a state and a reason, and the card prints one row per item.
+Why it matters: an own item per pair is four more rows on every later card; a field keeps the card shorter but is not a state.
+Options:
+1. An own answer per pair (near and far), carried and said like every other answer.
+2. A field inside each heel and toes answer, printed on the card but not carried as its own line.
+3. An own answer for the raised foot only, since a foot on the ground is the normal case.
+4. Anything you say instead.
+
+**Q319. How many toe dots does each foot get?** - Status: OPEN
+What it is about: the photo finder's own layout gives each foot a big toe, a small toe and a heel; the drawn foot has to be measured.
+What is known: the layout's numbering is fixed (17 left big toe, 18 left small toe, 19 left heel, 20 right big toe, 21 right small toe, 22 right heel), and the map today draws one fixed stub per foot.
+Why it matters: it sets what the map and the toe-direction line are measured from.
+Options:
+1. Two toe dots per foot (big toe and small toe) and one heel dot, matching the layout.
+2. One toe dot per foot and one heel dot.
+3. Two toe dots per foot but no heel dot in the map; the heel only as a direction source.
+4. Anything you say instead.
+
+**Q320. Is the feet pass band rebuilt onto the ankles inside this job?** - Status: OPEN
+What it is about: the extra painting round over her feet uses a band that is a share of her height today (the lowest 26%). The new ankle and foot answers could place it.
+What is known: the band already works, but it is not her feet when she sits, is cut off, or her feet are not at the bottom edge.
+Why it matters: it decides whether the pass paints her feet or wherever the bottom quarter falls.
+Options:
+1. Yes - the band is cut from the ankles and foot dots inside this job.
+2. Yes, but as a separate job afterwards.
+3. No - the band stays a share of her height.
+4. Anything you say instead.
+
+**Q321. Is 'unseen' a word of its own, beside 'not seen' and 'not read'?** - Status: OPEN
+What it is about: the order lists hidden, unseen and not seen as the outcomes the finder must decide.
+What is known: every other part of the run uses three words only: seen, hidden and not read; 'unseen' is in the must-not-be-painted set but never as an answer's state.
+Why it matters: it decides whether the run gains a fourth state word everywhere or keeps three.
+Options:
+1. Keep three words: a foot out of view is 'not seen', a foot that cannot be taken is 'not read'.
+2. Add 'unseen' as a fourth word for a foot turned away, and use it from now on.
+3. Anything you say instead.
