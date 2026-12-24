@@ -49,7 +49,7 @@ Options:
 2. One file per character only, nothing shared.
 3. Numbers fixed in the code, tuned on yuri, not per character.
 
-**Q311. Is hair direction an answer or card-only?** - Status: OPEN
+**Q311. Is hair direction an answer or card-only?** - Status: ANSWERED 2026-12-24 by the user, option 5 with their words: "i dont know the answer to this question. I was hired today and know nothing about AI image generation" - so the choice is Claude's, and Claude took option 2 (the general answer stays, the clumps get no line each) because the picture already carries the shape since route 1 and every extra line costs every later card.
 What it is about: her hair does not hang as one sheet. It is thrown outward in separate masses (clumps), and each mass lies its
 own way. The hair step 2j (step 2, part j, the step that finds her hair by measuring, with no learning program) already
 measures each mass's way with the structure tensor (a tool that says which way lines run at a dot), and measures how steeply it
