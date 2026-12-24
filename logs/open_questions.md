@@ -146,7 +146,7 @@ Options:
 3. No - the band stays a share of her height.
 4. Anything you say instead.
 
-**Q321. Is 'unseen' a word of its own, beside 'not seen' and 'not read'?** - Status: OPEN
+**Q321. Is 'unseen' a word of its own, beside 'not seen' and 'not read'?** - Status: ANSWERED 2026-12-24 by the user, option 3: the three established words stay - a turned-away foot is "not seen", a cut-off foot is "not read", and the foot part speaks like every other part.
 What it is about: the order lists hidden, unseen and not seen as the outcomes the finder must decide.
 What is known: every other part of the run uses three words only: seen, hidden and not read; 'unseen' is in the must-not-be-painted set but never as an answer's state.
 Why it matters: it decides whether the run gains a fourth state word everywhere or keeps three.
