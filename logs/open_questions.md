@@ -49,7 +49,7 @@ Options:
 2. One file per character only, nothing shared.
 3. Numbers fixed in the code, tuned on yuri, not per character.
 
-**Q311. Is hair direction an answer or card-only?** - Status: OPEN (an answer of option 5, with Claude deciding 2, was taken on 2026-12-24 and undone the same day by the user: "override. undo question 311")
+**Q311. Is hair direction an answer or card-only?** - DELETED BY OVERRIDE 2026-12-24 (the user wrote "override. delete all open questions about hair"); it left the ledger and its place is not reused
 What it is about: her hair does not hang as one sheet. It is thrown outward in separate masses (clumps), and each mass lies its
 own way. The hair step 2j (step 2, part j, the step that finds her hair by measuring, with no learning program) already
 measures each mass's way with the structure tensor (a tool that says which way lines run at a dot), and measures how steeply it
@@ -65,7 +65,7 @@ Options:
 2. Direction is card-only, read by the eye.
 3. Direction is said only for the masses nearest her face.
 
-**Q312. At what resolution does the cut run?** - Status: OPEN
+**Q312. At what resolution does the cut run?** - DELETED BY OVERRIDE 2026-12-24 (the user wrote "override. delete all open questions about hair"); it left the ledger and its place is not reused
 What it is about: the paper runs its cut at 200 x 250 dots (pixels) for speed, then refines. Her thin thrown strands may vanish at that size.
 What is known: the working size here is long side 1536 (the picture size the run works at).
 Why it matters: it trades time against keeping her strands, and the matte can only recover what the cut keeps.
@@ -74,7 +74,7 @@ Options:
 2. Run at half the working size.
 3. Run at the working size and accept the time.
 
-**Q313. Where is the soft hair mask stored?** - Status: OPEN
+**Q313. Where is the soft hair mask stored?** - DELETED BY OVERRIDE 2026-12-24 (the user wrote "override. delete all open questions about hair"); it left the ledger and its place is not reused
 What it is about: marks (dots, rings, lines) can carry an outline on cards but not a soft alpha (a see-through mask).
 What is known: the cards carry marks; the record (the saved answer sheet) carries lines and marks; pictures live in the run folder.
 Why it matters: it decides what a later step or the job can read, and where the file sits.
