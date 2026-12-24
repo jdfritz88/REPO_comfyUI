@@ -94,7 +94,7 @@ Options:
 4. A hair-detail LoRA added to the words and the mask, downloaded first for Qwen 2.1 and licence-checked.
 5. Anything you say instead.
 
-**Q315. Where does her body's turning come from, once the toes are read?** - DELETED BY OVERRIDE 2026-12-24 (the user wrote "override delete q315"); it left the ledger and its place is not reused.
+**Q315. Where does her body's turning come from, once the toes are read?** - Status: OPEN (deleted by the user's override on 2026-12-24 and brought back the same day: "bring back the previous question")
 
 **Q316. Does a foot that is not showing join the drop steps?** - Status: OPEN
 What it is about: a drop is a body point taken off the map of her body points and replaced by a sentence in the words. Today's drops cover the far arm and the far eye and ear only. The new foot part can feed the same path for a foot answered hidden, unseen or not read.
