@@ -126,7 +126,7 @@ Options:
 3. An own answer for the raised foot only, since a foot on the ground is the normal case.
 4. Anything you say instead.
 
-**Q319. How many toe dots does each foot get?** - Status: OPEN
+**Q319. How many toe dots does each foot get?** - Status: ANSWERED 2026-12-24 by the user, with their words: "Im asking you to set up posing. Use whatever is already established." So the finder's own three places per foot stand (big toe, small toe, heel - its numbering 17 to 22), a drawing is measured to the same three, and nothing new is invented for the map.
 What it is about: the photo finder's own layout gives each foot a big toe, a small toe and a heel; the drawn foot has to be measured.
 What is known: the layout's numbering is fixed (17 left big toe, 18 left small toe, 19 left heel, 20 right big toe, 21 right small toe, 22 right heel), and the map today draws one fixed stub per foot.
 Why it matters: it sets what the map and the toe-direction line are measured from.
