@@ -468,6 +468,13 @@ def outside_change(name, to):
 def job(name, k, spec, picture=None):
     """One way's job. picture: a previous result to work on (the second pass)."""
     p, src, run_dir = fp.base_job(name)
+    if spec.get("unet"):                                 # a different painter model for this way
+        p["270"]["inputs"]["unet_name"] = spec["unet"]
+    if spec.get("vae"):                                  # a different decoder for this way
+        p["273"]["inputs"]["vae_name"] = spec["vae"]
+    if spec.get("clip"):                                 # a different text encoder for another base
+        p["272"]["inputs"]["clip_name"] = spec["clip"]
+        p["272"]["inputs"]["type"] = spec.get("clip_type", "qwen_image")
     temps = []
     mound_state = (POSE.get("notice") or {}).get("mound", {}).get("state")
     if mound_state != "seen":                   # E8: no pubic hair asked for when the mound is out of view or unread
@@ -522,8 +529,17 @@ def job(name, k, spec, picture=None):
         p["9570"] = {"class_type": "LoadImage", "inputs": {"image": rf}}
         p["275"]["inputs"]["images.image_1"] = ["9570", 0]
     if spec.get("no_ref"):
-        p["276"] = {"class_type": "EmptySD3LatentImage", "inputs": {"width": SIZEW, "height": SIZEH, "batch_size": 1}}
-        start = ["276", 0]
+        if spec.get("start") == "pic" and spec.get("ref1"):   # start from her own picture, not from noise
+            p["2601"] = {"class_type": "VAEEncode", "inputs": {"pixels": ["9570", 0], "vae": ["273", 0]}}
+            start = ["2601", 0]
+        else:
+            w, h = SIZEW, SIZEH
+            if spec.get("canvas_pic") and spec.get("ref1"):     # the canvas her picture asks for
+                from PIL import Image as _I
+                sw, sh = _I.open(spec["ref1"]).size
+                w, h = max(512, (int(sw) // 8) * 8), max(512, (int(sh) // 8) * 8)
+            p["276"] = {"class_type": "EmptySD3LatentImage", "inputs": {"width": w, "height": h, "batch_size": 1}}
+            start = ["276", 0]
     elif picture:                                        # the second pass works on the first result
         import shutil
         shutil.copy(picture, os.path.join(fp.REPO, "input", "fpt_keep_prev.png"))
@@ -587,6 +603,18 @@ def job(name, k, spec, picture=None):
                      "inputs": {"model": p["9603"]["inputs"]["model"], "lora_name": spec["lora"],
                                 "strength_model": spec.get("lora_strength", 0.8)}}
         p["9603"]["inputs"]["model"] = ["9604", 0]
+    if spec.get("refnode") in ("single", "multi") and spec.get("ref1"):
+        p["9573"] = {"class_type": "VAEEncode", "inputs": {"pixels": ["9570", 0], "vae": ["273", 0]}}
+        if spec["refnode"] == "single":
+            p["9574"] = {"class_type": "ReferenceLatent",
+                         "inputs": {"conditioning": ["275", 0], "latent": ["9573", 0]}}
+            p["278"]["inputs"]["positive"] = ["9574", 0]
+        else:
+            p["9575"] = {"class_type": "ReferenceMultiLatent", "inputs": {
+                "positive": ["275", 0], "negative": ["275", 1], "vae": ["273", 0],
+                "resolution": "keep resolution", "images.image1": ["9570", 0]}}
+            p["278"]["inputs"]["positive"] = ["9575", 0]
+            p["278"]["inputs"]["negative"] = ["9575", 1]
     if spec.get("picture2"):
         pf = "fpt_keep_pic2_%s.png" % k
         pictures(name).save(os.path.join(fp.REPO, "input", pf))

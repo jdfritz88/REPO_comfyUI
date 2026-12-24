@@ -76,7 +76,7 @@ Options:
 2. In the harness models folder beside her points, like the masks there.
 3. No file; the outline marks only and the mask rebuilt when needed.
 
-**Q314. How does her hair's shape reach the paint - a reference picture, a structure guide, a LoRA, or something else?** - Status: OPEN
+**Q314. How does her hair's shape reach the paint - a reference picture, a structure guide, a LoRA, or something else?** - Status: ANSWERED 2026-12-23 by the user in their own words: "Route 1 is the clear winner." The whole hair OPEN work now runs through her own picture as the reference, and the forty-odd ways of carrying it are being tried in one batch; the notes after this line are history.
 What it is about: the hair the paint made with words and a mask alone came out as one joined sheet, while her FROM hair is thrown apart in separate clumps. The paint can be given her own picture in ways the run does not use yet.
 What is known: the manual-checked routes are a reference edit (Qwen's own picture slots, image1 to image3, all present), that reference plus the captured mask, a hair-detail LoRA for Qwen (real ones exist, the files are missing and the shelf only knows SDXL families), a lineart or scribble guide (the preprocessors are installed, the union has both modes), and a depth map (the tool is present, the harness's depth branch is unfed). IP-Adapter has no Qwen support here, so it would mean another painter.
 Why it matters: it decides whether the shape arrives from a picture, from a drawn line, or only from words, and every later hair test is built on it.
