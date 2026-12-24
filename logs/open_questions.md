@@ -94,7 +94,7 @@ Options:
 4. A hair-detail LoRA added to the words and the mask, downloaded first for Qwen 2.1 and licence-checked.
 5. Anything you say instead.
 
-**Q315. Where does her body's turning come from, once the toes are read?** - Status: ANSWERED 2026-12-24 by the user, option 5 with their words: "the toes substep must not dictate the body by itself". Facing therefore keeps its body sources as they are; the toe direction is read and said, and can contradict, but never sets the turning alone.
+**Q315. Where does her body's turning come from, once the toes are read?** - Status: ANSWERED 2026-12-24 by the user, option 5 with their words: "the toes substep must not dictate the body by itself", then refined the same day: "keep whatever rules were already in place before we carved out feet to 2e. Move those rules to 2e. So whatever rules and code were already setup for the feet, you must keep them and not alter them. The purpose of carving out is to properly POSE the feet to match the FROM image. That is all." So every foot rule that existed before the carve - the shoe-edge facing rule, the planted and crossed foot read, the ankle dots and the drawn foot stubs, and the feet clause built from the planted word - moves into the new 2e unchanged and is not altered; the toes are read only to pose the feet.
 
 **Q316. Does a foot that is not showing join the drop steps?** - Status: OPEN
 What it is about: a drop is a body point taken off the map of her body points and replaced by a sentence in the words. Today's drops cover the far arm and the far eye and ear only. The new foot part can feed the same path for a foot answered hidden, unseen or not read.
