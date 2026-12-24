@@ -47,7 +47,7 @@ panel = 600
 out = Image.new("RGB", (im.width + panel, head + im.height), (255, 255, 255))
 dd = ImageDraw.Draw(out)
 dd.text((12, 10), "STEP 4c  -  the mound", fill=(0, 0, 0), font=b)
-dd.text((12, 40), "A state only; no finder exists, so no mound row. The crotch is 2g's.", fill=(60, 60, 60), font=f)
+dd.text((12, 40), "A state only; no finder exists, so no mound row. The crotch is 2h's.", fill=(60, 60, 60), font=f)
 dd.text((12, 64), "FROM: %s" % os.path.basename(data["picture"]), fill=(60, 60, 60), font=s)
 out.paste(im, (0, head))
 carry.draw_marks(ImageDraw.Draw(out), CMARKS, z, 0, head)   # every mark before this step

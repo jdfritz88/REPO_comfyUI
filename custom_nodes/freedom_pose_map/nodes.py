@@ -87,7 +87,7 @@ def _row_run(mask, y, span=3):
 
 
 def crotch_place(pose):
-    """The crotch, extrapolated for 2g out of the record alone: 2d's hip row and legs answer, 2f's two hip places,
+    """The crotch, extrapolated for 2h out of the record alone: 2d's hip row and legs answer, 2g's two hip places,
     2b's face width for a second scale, and the two anatomy facts - the pubic bone stands level with the hip joints
     and the perineum sits one to four centimetres below that bone, taken at two and a half. Returns
     (place, state, why); state is "seen" only where a bare row and a parted leg show a crotch to stand on,
@@ -120,7 +120,7 @@ def crotch_place(pose):
 
 
 def hip_items(pose, near, far, sure):
-    """2f's items: the hips and thighs are their own step's answers, not the scan's, so the arms (2e) come first.
+    """2g's items: the hips and thighs are their own step's answers, not the scan's, so the arms (2f) come first.
     Her hips and thighs show from behind as well as from the front, so the turn does not hide them (unlike an arm)."""
     out = {}
     out["hip height"] = {"state": "seen" if (sure(8) and sure(11)) else "not read",
@@ -141,13 +141,16 @@ def hip_items(pose, near, far, sure):
 OWNS = (
     ("2b", ("face", "turn side", "far eye", "drop, far eye", "far ear", "drop, far ear", "mouth", "chin down / up")),
     ("2d", ("crop", "far breast")),
-    ("2e", ("near shoulder", "near elbow", "near wrist", "near hand",
+    ("2e", ("near toes", "near heel", "far toes", "far heel",
+            "near toes on the ground", "near heel on the ground", "far toes on the ground", "far heel on the ground",
+            "near foot pointing", "far foot pointing")),
+    ("2f", ("near shoulder", "near elbow", "near wrist", "near hand",
             "far shoulder", "drop, far shoulder", "far elbow", "drop, far elbow", "far wrist", "drop, far wrist",
             "far hand", "drop, far hand")),
-    ("2f", ("hip height", "hip width", "near hip", "far hip", "near thigh", "far thigh")),
-    ("2g", ("crotch",)),
-    ("2h", ("accessory, light", "accessory, red", "accessory, dark clip")),
-    ("2j", ("hair colour", "hair length", "hair side", "hair over face", "hair over shoulder", "hair over breast",
+    ("2g", ("hip height", "hip width", "near hip", "far hip", "near thigh", "far thigh")),
+    ("2h", ("crotch",)),
+    ("2i", ("accessory, light", "accessory, red", "accessory, dark clip")),
+    ("2k", ("hair colour", "hair length", "hair side", "hair over face", "hair over shoulder", "hair over breast",
             "hair down the back", "hair strands", "hair spread", "hair direction")),
     ("4c", ("mound",)),
     ("posture", ("sitting", "lying")),
@@ -225,7 +228,9 @@ def notice(rgb, alpha, q, sure, pose, parts, skin_c=None):
             "far hand": ("at the small of her back at the hip row, past the picture %s edge of her back" % fs, []),
             "far eye": ("behind her head, past the cheek the turn shows on the picture %s" % show, eye_far),
             "far ear": ("behind her head, past the cheek the turn shows on the picture %s" % show,
-                        [15, 17] if far == "picture right" else [14, 16])}
+                        [15, 17] if far == "picture right" else [14, 16]),
+            "far toes": ("behind her, the toe end of her far foot turned from the viewer", [20, 21]),
+            "far heel": ("behind her, the heel of her far foot turned from the viewer", [22])}
     for name, (place, joints_) in DROP.items():
         if (items.get(name) or {}).get("state") == "seen":
             continue                                           # a shown part keeps every dot it has
@@ -235,6 +240,79 @@ def notice(rgb, alpha, q, sure, pose, parts, skin_c=None):
                                                              ", ".join(str(j) for j in joints_),
                                                              "" if len(joints_) > 1 else "s") if joints_
                                                           else "the hand has no dot of its own on the map")}
+    # her feet, heel and toes, one answer each: the rules are the arm's (states, reasons, drops for the far side). Her
+    # shoes' own gone-ness does not matter here: the foot shape in the outline is measured, and a photo's finder points
+    # 17-22 are used where they are sure.
+    FB0 = int(max(0, rows.max() - 0.05 * (rows.max() - rows.min()))) if len(rows) else 0
+    fb = alpha[FB0:] > 128 if len(rows) else alpha[:0] > 128
+    e2 = np.diff(np.concatenate([[0], fb.any(0).astype(int), [0]]))
+    seg2 = list(zip(np.nonzero(e2 == 1)[0], np.nonzero(e2 == -1)[0] - 1))
+    seg2 = sorted(seg2, key=lambda ab: 0.5 * (ab[0] + ab[1]))
+    cut = bool(len(rows)) and rows.max() >= alpha.shape[0] - 3
+    floor_row = int(rows.max()) if len(rows) else alpha.shape[0]
+    FOOT = {"near toes": [18], "near heel": [19], "far toes": [20, 21], "far heel": [22]}
+    for name, ids in FOOT.items():
+        far_side = name.startswith("far")
+        if far_side and away:
+            put(name, "not seen", "the far side is turned away")
+            continue
+        if not seg2:
+            put(name, "not read", "no foot shape in the lowest band of her outline")
+            continue
+        blob = seg2[-1] if far_side else seg2[0]        # the outward end is her far foot's, the inner end the near one's
+        sure_any = any(i < len(q) and sure(i) for i in ids)
+        if cut:
+            put(name, "not read", "the picture cuts her at the foot")
+        elif sure_any:
+            put(name, "seen", "her finder's own point %s" % ("/".join(str(i) for i in ids)))
+        else:
+            put(name, "seen", "the foot shape at columns %d to %d of her outline" % (blob[0], blob[1]))
+    # ground or raised, measured for each of the four, never assumed: her toes can be down while the heel is up.
+    # The finder's own points where they are sure; otherwise the foot shape itself - its lowest row is the toes' row and
+    # its highest row the heel's, because a foot in her picture lies toes-down.
+    def foot_rows(name):
+        ids = FOOT[name]
+        pts = [q[i, :2] for i in ids if i < len(q) and sure(i)]
+        if pts:
+            return [float(p[1]) for p in pts]
+        if not seg2:
+            return []
+        seg = seg2[-1] if name.startswith("far") else seg2[0]
+        sub = fb[:, seg[0]:seg[1] + 1]
+        rr = np.nonzero(sub.any(1))[0]
+        if not len(rr):
+            return []
+        top_r, low_r = int(rr.min()), int(rr.max())
+        return [float(FB0 + low_r)] if "toes" in name else [float(FB0 + top_r)]
+
+    for name in FOOT:
+        if (items.get(name) or {}).get("state") != "seen":
+            put("%s on the ground" % name, "not seen" if (items.get(name) or {}).get("state") == "not seen" else "not read",
+                "the part itself is not read")
+            continue
+        rr = foot_rows(name)
+        if not rr:
+            put("%s on the ground" % name, "not read", "no row to measure it at")
+            continue
+        row = min(rr)                                   # the lowest point of that part
+        on = floor_row - row <= 0.02 * max(1, floor_row)
+        put("%s on the ground" % name, "seen",
+            "row %d against the floor row %d: %s" % (int(row), floor_row, "on the ground" if on else "raised"))
+
+    # the way each foot points, from her heel to her toes, left as measured and never snapped to a set direction
+    for pair, heel_name, toe_name in (("near", "near heel", "near toes"), ("far", "far heel", "far toes")):
+        hr, tr = foot_rows(heel_name), foot_rows(toe_name)
+        if not hr or not tr:
+            put("%s foot pointing" % pair, "not read", "her heel and toes are not both read")
+            continue
+        seg = seg2[-1] if pair == "far" else seg2[0]
+        x0, x1 = float(seg[0]), float(seg[1])
+        hx = 0.5 * (x0 + x1) - (0.35 * (x1 - x0) if pair == "near" else -0.35 * (x1 - x0))
+        tx = 0.5 * (x0 + x1) + (0.35 * (x1 - x0) if pair == "near" else -0.35 * (x1 - x0))
+        hy, ty = float(np.mean(hr)), float(np.mean(tr))
+        deg = (np.degrees(np.arctan2(ty - hy, tx - hx)) + 360.0) % 360.0
+        put("%s foot pointing" % pair, "seen",
+            "%.0f degrees from heel to toes, x %+d y %+d" % (deg, int(tx - hx), int(ty - hy)))
     put("far breast", "seen" if facing in ("front", "three-quarter") else "not seen",
         "edge only" if facing == "three-quarter" else ("hidden by the turn" if full_away else ""))
     put("mouth", "seen" if pose.get("mouth_side") else
@@ -652,7 +730,7 @@ def accessory_find(rgb, alpha, face, girl=None):
                             hit = h
                 if box:
                     item.update(state="seen", place=[(box[0] + box[2]) / 2, (box[1] + box[3]) / 2],
-                                how="phrase box %.2g" % box[4])
+                                how="phrase box %.2f" % box[4])
                 elif hit:
                     item.update(state="seen", place=[hit[0], hit[1]], how="colour %d px" % hit[2])
                 elif colour:
@@ -770,7 +848,7 @@ def _face_app():
         here = os.path.dirname(os.path.abspath(__file__))
         repo = os.path.abspath(os.path.join(here, "..", ".."))
         fa = FaceAnalysis(name="buffalo_l", root=os.path.join(repo, "models", "insightface"),
-                          allowed_modules=["detection", "landmark_2e_106"], providers=["CPUExecutionProvider"])
+                          allowed_modules=["detection", "landmark_2f_106"], providers=["CPUExecutionProvider"])
         fa.prepare(ctx_id=-1, det_thresh=0.15, det_size=(1024, 1024))
         _FACE.append(fa)
     return _FACE[0]
@@ -795,7 +873,7 @@ def _face_at(app, rgb, box):
         return None
     faces, z = hit
     f = max(faces, key=lambda g: (g.bbox[2] - g.bbox[0]) * (g.bbox[3] - g.bbox[1]))
-    p = np.asarray(f.landmark_2e_106, np.float64).copy()
+    p = np.asarray(f.landmark_2f_106, np.float64).copy()
     p[:, 0] = p[:, 0] / z + x0
     p[:, 1] = p[:, 1] / z + y0
     return p, float(f.det_score)
@@ -1050,7 +1128,7 @@ def pose_reading(q, sure, rgb, alpha, w, h, frame=None, skin_c=None):
             up = foot_band[-max(1, int(0.25 * foot_band.shape[0])):, x0:x1 + 1].any(1).sum()
             narrow.append(last <= 0.6 * max(1, up) and low is not False)
         back = all(narrow)
-    out["crotch"] = None                                  # 2g writes the crotch, not the scan
+    out["crotch"] = None                                  # 2h writes the crotch, not the scan
     out["planted"], out["crossed"] = None, False
     if len(s2) == 2:                                     # the lower foot carries her, the higher one is lifted
         info = []
@@ -1372,7 +1450,7 @@ NOSHOW = ("unseen", "not seen", "hidden")     # every tag that means "this part 
 
 def dropped_joints(items):
     """Every joint a dropped part takes off the map, in map order. The drop answers are the source: 2b writes the eye's
-    and the ear's, 2e the arm's, and the drawer takes the numbers from here so nothing is worked out twice."""
+    and the ear's, 2f the arm's, and the drawer takes the numbers from here so nothing is worked out twice."""
     out = set()
     for name, info in (items or {}).items():
         if name.startswith("drop, "):
@@ -1460,6 +1538,30 @@ def pose_clauses(pose, items):
         out.extend(compensations(pose, items))
 
     planted, crossed = pose.get("planted"), pose.get("crossed")
+    for pair in ("near", "far"):
+        toes = items.get("%s toes" % pair) or {}
+        heel = items.get("%s heel" % pair) or {}
+        for part, word in (("toes", "are"), ("heel", "is")):
+            info = items.get("%s %s on the ground" % (pair, part)) or {}
+            if info.get("state") != "seen":
+                out.append("Her %s %s %s %s." % (pair, part, word,
+                                                 "behind her" if info.get("state") == "not seen" else "not read"))
+        pinfo = items.get("%s foot pointing" % pair) or {}
+        if pinfo.get("state") != "seen":
+            out.append("Her %s foot pointing %s." % (pair, "is behind her" if pinfo.get("state") == "not seen"
+                                                     else "cannot be read"))
+        if toes.get("state") == "seen":
+            t_on = (items.get("%s toes on the ground" % pair) or {}).get("state")
+            h_on = (items.get("%s heel on the ground" % pair) or {}).get("state")
+            t_why = str((items.get("%s toes on the ground" % pair) or {}).get("why") or "")
+            line = "Her %s toes are %s" % (pair, "raised" if "raised" in t_why else "down on the ground")
+            if heel.get("state") == "seen":
+                h_why = str((items.get("%s heel on the ground" % pair) or {}).get("why") or "")
+                line += " and her %s heel is %s" % (pair, "raised" if "raised" in h_why else "down on the ground")
+            p_dir = items.get("%s foot pointing" % pair) or {}
+            if p_dir.get("state") == "seen":
+                line += ", the foot pointing %s degrees" % str(p_dir.get("why") or "").split()[0]
+            out.append(line + ".")
     if planted:
         other = "picture right" if planted == "picture left" else "picture left"
         out.append("Her weight is on her straight %s leg, planted; her %s leg is %s, that foot off the ground, its "

@@ -102,7 +102,7 @@ lines = [
     ("The crop is enlarged 3x.", "Every pixel the finder sees becomes nine. The eyes, nose and mouth get room to be found; the drawing itself is unchanged."),
     ("The points are put back.", "Each point is divided by the same 3 and moved back by the crop's corner, so a point on her eye in the crop lands on her eye in the picture. Nothing is redrawn."),
     ("The head box comes from the anime head finder.", "It sees the head even when the face is turned away, so this step has a crop on a back view too."),
-    ("Read here: far eye %s, nose %s at %.2g eye spacings, mouth %s." % (face["far_eye"], face["nose_side"], face["turn"], kt.POSE["notice"]["mouth"]["state"]), ""),
+    ("Read here: far eye %s, nose %s at %.2h eye spacings, mouth %s." % (face["far_eye"], face["nose_side"], face["turn"], kt.POSE["notice"]["mouth"]["state"]), ""),
     ("The head's direction: %s - %s." % (DIR_STATE, DIR_WHY),
      "Decided here, from the face alone, and recorded as this step's answer: every step after this one carries it."),
     ("Off the map: %s." % (", ".join("joint %d" % j for j in OWN_DROPS) or "no dot of hers"),

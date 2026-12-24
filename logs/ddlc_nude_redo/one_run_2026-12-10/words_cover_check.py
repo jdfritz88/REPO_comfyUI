@@ -3,7 +3,7 @@
 Every answer on the record has an owner step (the step that gave it). 3b's job is to state every one of those answers as
 a sentence: a "not seen" or "hidden" answer becomes a sentence of what must stay hidden, a "seen" or given one becomes a
 sentence of what must show. The three accessory answers are 3c's job instead (3c names the accessory from C12 and takes
-its place from 2i), so they are looked for on 3c's own list.
+its place from 2j), so they are looked for on 3c's own list.
 
 Each answer gets the words it must appear as. An answer with nothing written down here is a gap, so a new answer cannot
 slip through silently. Writes words_cover_check.txt; exit code 1 on any gap or contradiction.
@@ -60,6 +60,16 @@ MUST = {
     "hair spread": (r"masses", None),
     "hair direction": (r"masses are", None),
     "crotch": (r"crotch", None),
+    "near toes": (r"near toes", r"near toes (is|are) hidden"),
+    "near heel": (r"near heel", r"near heel is hidden"),
+    "far toes": (r"far toes", r"far toes (shows|are shown)"),
+    "far heel": (r"far heel", r"far heel shows"),
+    "near toes on the ground": (r"near toes are (raised|down|not read)", None),
+    "near heel on the ground": (r"near heel is (raised|down|not read)", None),
+    "far toes on the ground": (r"far toes are (raised|down|not read)", None),
+    "far heel on the ground": (r"far heel is (raised|down|not read)", None),
+    "near foot pointing": (r"near foot pointing (is|cannot)", None),
+    "far foot pointing": (r"far foot pointing (is|cannot)", None),
 }
 
 ACCESSORY_PLACE = {"left": "picture-left temple", "right": "picture-right temple", "top": "top of her head",
@@ -124,10 +134,10 @@ out.append("")
 out.append("B20 - every tagged part in the own lines of 3b and 3c")
 TAGS = ("unseen", "not seen", "hidden")
 blocks3 = rec["say"]
-b2k = [y for y in blocks3 if y["stage"] == "2k"][0]["lines"]
+b2l = [y for y in blocks3 if y["stage"] == "2l"][0]["lines"]
 b3 = [y for y in blocks3 if y["stage"] == "3b"][0]["lines"]
 b3c = [y for y in blocks3 if y["stage"] == "3c"][0]["lines"]
-say3 = b3[len(b2k):]                 # 3b's own lines: everything after what it was handed
+say3 = b3[len(b2l):]                 # 3b's own lines: everything after what it was handed
 sayb = b3c[len(b3):]                 # 3c's own lines
 b3d = [y for y in blocks3 if y["stage"] == "3d"][0]["lines"]
 sayc = b3d[len(b3c):]                # 3d's own lines - it acknowledges the tagged set, forcing no spec

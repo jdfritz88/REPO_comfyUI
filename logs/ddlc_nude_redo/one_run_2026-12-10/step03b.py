@@ -15,7 +15,7 @@ import nodes as pm  # noqa: E402
 OUT = r"F:\Apps\freedom_system\REPO_comfyUI\logs\ddlc_nude_redo\one_run_2026-12-10"
 sys.path.insert(0, OUT)
 import carry  # noqa: E402
-CARRY, CMARKS = carry.earlier("3b")      # everything 2k handed on: every line and mark from 2b to 2k
+CARRY, CMARKS = carry.earlier("3b")      # everything 2l handed on: every line and mark from 2b to 2l
 RULEBOOK = r"F:\Apps\freedom_system\REPO_comfyUI\codex\Fashion_Nude_Rulebook.md"
 NAME = "yuri__menu_art_y"
 
@@ -30,7 +30,7 @@ if os.path.exists(REC_PATH):
     pose, items = rec["pose"], rec["items"]
     q = np.asarray(rec["q"], np.float32)
     sure = lambda i: q[i, 2] >= pm.SURE          # noqa: E731
-    HIDE = pm.dropped_joints(items)               # off the map: what 2b and 2e dropped, received here, never worked out
+    HIDE = pm.dropped_joints(items)               # off the map: what 2b and 2f dropped, received here, never worked out
     pose["_hide"] = HIDE
     DROP_LINES = []
     for part, place in pm.drops(items):           # one line per dropped part, with its joints, so the drop travels
@@ -41,7 +41,7 @@ if os.path.exists(REC_PATH):
     BONES = []                                    # the drawer hands back what it draws, in the picture's own pixels
     skel_img = pm.record_skeleton(rec, os.path.join(HERE, NAME + ".points.json"), kt.SIZEW, kt.SIZEH, bones=BONES)
     kt.POSE["skeleton"] = skel_img
-    SOURCE = "the saved stage 2 record (read at 2b to 2j)"
+    SOURCE = "the saved stage 2 record (read at 2b to 2k)"
 else:
     kt.map_pose(NAME)
     pose = kt.POSE["pose"]
@@ -96,7 +96,7 @@ if sk is not None:
 else:
     d.text((16, head + 16), "skeleton missing", fill=(180, 0, 0), font=f)
 
-carry.draw_marks(ImageDraw.Draw(out), CMARKS, z, 0, head)     # every mark from 2b to 2k, drawn on her first
+carry.draw_marks(ImageDraw.Draw(out), CMARKS, z, 0, head)     # every mark from 2b to 2l, drawn on her first
 
 x = im.width + 16
 maxw = panel - 34
@@ -146,7 +146,7 @@ BONES = globals().get("BONES") or []
 carry.write("3b", ["skeleton drawn from the record by the %s drawer, %d spec lines read from C12, no measurement"
                   % ("drawing" if KIND == "illustration" else "photo", len(specs))] + ["clause: " + c for c in CLAUSES]
             + NOSHOW + ["dropped: " + ln for ln in DROP_LINES]
-            + ["%d joints off the map, received from the drop answers 2b and 2e wrote, and %d compensations owed by 3c"
+            + ["%d joints off the map, received from the drop answers 2b and 2f wrote, and %d compensations owed by 3c"
                % (len(HIDE), len(DROP_LINES)),
                "%d bones kept as marks, so every later card draws the same skeleton" % len(BONES)],
             [dict(b, stage="3b") for b in BONES])        # the skeleton travels as marks: no later step rescans her

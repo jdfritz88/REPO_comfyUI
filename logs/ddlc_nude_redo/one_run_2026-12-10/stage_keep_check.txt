@@ -1,16 +1,17 @@
-stage kept check, 2026-12-23T15:03:13
+stage kept check, 2026-12-24T15:27:25
 2b  before step02d.py     PASS - 2d carried all 10 lines and 7 marks of 2b, and every earlier stage was kept
 2d  before step02e.py     PASS - 2e carried all 16 lines and 32 marks of 2d, and every earlier stage was kept
-2e  before step02f.py     PASS - 2f carried all 28 lines and 68 marks of 2e, and every earlier stage was kept
-2f  before step02g.py     PASS - 2g carried all 33 lines and 71 marks of 2f, and every earlier stage was kept
-2g  before step02h.py     PASS - 2h carried all 35 lines and 76 marks of 2g, and every earlier stage was kept
-2h  before step02i.py     PASS - 2i carried all 40 lines and 76 marks of 2h, and every earlier stage was kept
-2i  before step02j.py     PASS - 2j carried all 42 lines and 82 marks of 2i, and every earlier stage was kept
-2j  before step02k.py     PASS - 2k carried all 52 lines and 88 marks of 2j, and every earlier stage was kept
-2k  before step03b.py     PASS - 3b carried all 56 lines and 88 marks of 2k, and every earlier stage was kept
-3b  before step03c.py     PASS - 3c carried all 91 lines and 97 marks of 3b, and every earlier stage was kept
-3c  before step03d.py     PASS - 3d carried all 125 lines and 97 marks of 3c, and every earlier stage was kept
-3d  before step04b.py     PASS - 4b carried all 146 lines and 97 marks of 3d, and every earlier stage was kept
+2e  before step02f.py     PASS - 2f carried all 26 lines and 49 marks of 2e, and every earlier stage was kept
+2f  before step02g.py     PASS - 2g carried all 38 lines and 85 marks of 2f, and every earlier stage was kept
+2g  before step02h.py     PASS - 2h carried all 43 lines and 88 marks of 2g, and every earlier stage was kept
+2h  before step02i.py     PASS - 2i carried all 45 lines and 93 marks of 2h, and every earlier stage was kept
+2i  before step02j.py     PASS - 2j carried all 50 lines and 93 marks of 2i, and every earlier stage was kept
+2j  before step02k.py     PASS - 2k carried all 52 lines and 99 marks of 2j, and every earlier stage was kept
+2k  before step02l.py     PASS - 2l carried all 62 lines and 105 marks of 2k, and every earlier stage was kept
+2l  before step03b.py     PASS - 3b carried all 66 lines and 105 marks of 2l, and every earlier stage was kept
+3b  before step03c.py     PASS - 3c carried all 114 lines and 114 marks of 3b, and every earlier stage was kept
+3c  before step03d.py     PASS - 3d carried all 161 lines and 114 marks of 3c, and every earlier stage was kept
+3d  before step04b.py     FAIL - step04b.py stopped: ['urllib.error.URLError: <urlopen error [WinError 10061] No connection could be made because the target machine actively refused it>']
 4b  before step04c.py     PASS - 4c carried all 173 lines and 97 marks of 4b, and every earlier stage was kept
-pairs checked: 13 of 13
-overall: PASS
+pairs checked: 14 of 14
+overall: FAIL

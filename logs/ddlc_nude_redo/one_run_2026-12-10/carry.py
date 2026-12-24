@@ -262,7 +262,7 @@ def print_skeleton_note(draw, x, y, bones, title_font, font, width):
 def print_noshows(draw, x, y, lines, title_font, font, width, gap=18):
     """The MUST NOT BE PAINTED block: every part tagged as not showing, with its tag and reason, wrapped in the
     panel. B20 makes 3b and 3c list the whole set here, no exceptions."""
-    draw.text((x, y), "MUST NOT BE PAINTED - every no-show answer from 2b to 2k, no exceptions",
+    draw.text((x, y), "MUST NOT BE PAINTED - every no-show answer from 2b to 2l, no exceptions",
               fill=(0, 0, 0), font=title_font)
     y += title_font.size + 8
     draw.text((x, y), "%d parts, each with the step that tagged it" % len(lines), fill=(90, 60, 0), font=font)

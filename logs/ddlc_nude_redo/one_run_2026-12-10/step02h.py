@@ -1,6 +1,5 @@
 import json
 import os
-import re
 import sys
 
 import numpy as np
@@ -15,101 +14,100 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import carry  # noqa: E402
 
 OUT = r"F:\Apps\freedom_system\REPO_comfyUI\logs\ddlc_nude_redo\one_run_2026-12-10"
-RULEBOOK = r"F:\Apps\freedom_system\REPO_comfyUI\codex\Fashion_Nude_Rulebook.md"
+REC = os.path.join(OUT, "scan_record.json")
 NAME = "yuri__menu_art_y"
 pm.GIRL = NAME.split("__")[0].capitalize()
 
-kt.setup_size(NAME)
+rec = json.load(open(REC, encoding="utf-8"))
+pose, items = rec["pose"], rec["items"]
 data = json.load(open(os.path.join(HERE, NAME + ".points.json"), encoding="utf-8"))
 src = Image.open(data["picture"]).convert("RGBA")
 bg = Image.new("RGB", src.size, (255, 255, 255))
 bg.paste(src, mask=src.split()[3])
+a = np.asarray(src.split()[3])
 
-girl_key = NAME.split("__")[0]
-girl = girl_key.capitalize()
-text = open(RULEBOOK, encoding="cp1252", errors="replace").read()
-
-m = re.search(r"C\d+\.\s*" + re.escape(girl) + r"\b(.*?)(?=\nC\d+\.|\nSummary:)", text, re.S)
-section = m.group(1) if m else ""
-am = re.search(r"-\s*Accessories:\s*(.+?)(?=\n\s*-\s|\nSummary:)", section, re.S)
-written = " ".join(am.group(1).split()) if am else "accessories line missing in the written spec"
-
-header_idx = None
-table_val = "accessories cell missing in the summary table"
-for line in text.splitlines():
-    cells = [c.strip() for c in line.strip().strip("|").split("|")]
-    if "Monika" in cells and "Yuri" in cells and not line.startswith("| Accessories"):
-        header_idx = cells.index(girl)
-    if line.startswith("| Accessories") and header_idx is not None:
-        vals = [c.strip() for c in line.strip().strip("|").split("|")]
-        if header_idx < len(vals):
-            table_val = vals[header_idx]
-        break
+place, cstate, why = pm.crotch_place(pose)          # out of 2d's hip row and legs answer, 2g's hip places, 2b's face
+items["crotch"] = {"state": cstate, "why": (place["from"] if place else why)}
+inside = False
+if place:
+    row = int(place["y"])
+    run = np.nonzero(a[row] > 128)[0]
+    inside = bool(len(run) and run.min() <= place["x"] <= run.max())
+    items["crotch"]["inside"] = inside
+    pose["crotch"] = (round(place["x"], 1), round(place["y"], 1))
+    pose["crotch_x"], pose["crotch_y"] = place["x"], place["y"]
+else:
+    pose["crotch"] = pose["crotch_x"] = pose["crotch_y"] = None
+pose["crotch_state"] = cstate
 
 z = 2
 im = bg.resize((bg.width * z, bg.height * z), Image.LANCZOS)
 im = ImageEnhance.Brightness(im).enhance(0.60)
-CARRY, CMARKS = carry.earlier("2h")       # what 2g handed on: its lines and its marks
-md = carry.Recorder(ImageDraw.Draw(im), z, "2h", CMARKS)   # 2h draws nothing of its own on her
-f = ImageFont.truetype("arial.ttf", 20)
-s = ImageFont.truetype("arial.ttf", 17)
-b = ImageFont.truetype("arial.ttf", 24)
+CARRY, CMARKS = carry.earlier("2h")       # what the step before handed on: its lines and its marks
+d = carry.Recorder(ImageDraw.Draw(im), z, "2h", CMARKS)
+s = ImageFont.truetype("arial.ttf", 15)
+f = ImageFont.truetype("arial.ttf", 17)
+b = ImageFont.truetype("arial.ttf", 22)
 
-head = 110
+if place:
+    px, py = place["x"] * z, place["y"] * z
+    d.line([px - 14, py, px + 14, py], fill=(220, 60, 60), width=3)
+    d.line([px, py - 14, px, py + 14], fill=(220, 60, 60), width=3)
+    d.line([place["x"] * z, int(pose["hip_y"]) * z, px, py - 16], fill=(200, 120, 120), width=2)
+    d.text((px + 16, py - 8), "crotch %s" % cstate, fill=(220, 60, 60), font=s)
+    d.text((px + 16, py + 10), "%.0f px below her hip row" % place["drop"], fill=(120, 60, 60), font=s)
+
+head = 96
 panel = 620
 out = Image.new("RGB", (im.width + panel, head + im.height), (255, 255, 255))
-d = ImageDraw.Draw(out)
-d.text((12, 10), "STEP 2h  -  accessories pulled for %s" % girl, fill=(0, 0, 0), font=b)
-d.text((12, 44), "Pulled from the written specs and the summary table in the rulebook. Locations come in 2i.",
-       fill=(60, 60, 60), font=f)
-d.text((12, 72), "FROM: %s" % os.path.basename(data["picture"]), fill=(60, 60, 60), font=s)
+dd = ImageDraw.Draw(out)
+dd.text((12, 10), "STEP 2h  -  the crotch, worked out below her hips", fill=(0, 0, 0), font=b)
+dd.text((12, 40), "Worked out from the record alone: her hip row (2d), her hip places (2g), her face width (2b) and the",
+        fill=(60, 60, 60), font=f)
+dd.text((12, 64), "anatomy facts. Nothing of it looks at the picture.", fill=(60, 60, 60), font=f)
+dd.text((12, 88), "FROM: %s" % os.path.basename(data["picture"]), fill=(60, 60, 60), font=s)
 out.paste(im, (0, head))
 
 x = im.width + 16
-maxw = panel - 32
 y = head + 10
 
 
-def wrap(txt, font):
-    words = txt.split()
-    lines, cur = [], ""
-    for word in words:
-        trial = (cur + " " + word).strip()
-        if d.textlength(trial, font=font) <= maxw or not cur:
-            cur = trial
-        else:
-            lines.append(cur)
-            cur = word
-    if cur:
-        lines.append(cur)
-    return lines
-
-
-def block(title, body, colour=(0, 0, 0)):
+def line(txt, font=s, colour=(0, 0, 0), gap=20):
     global y
-    d.text((x, y), title, fill=(0, 0, 0), font=f)
-    y += 30
-    for line in wrap(body, s):
-        d.text((x, y), line, fill=colour, font=s)
-        y += 22
-    y += 14
+    for part in carry.wrap(dd, txt, font, panel - 32):     # long lines break inside the panel, never off the card
+        dd.text((x, y), part, fill=colour, font=font)
+        y += gap
 
 
-y = carry.print_carried(d, x, y, CARRY, f, s, maxw) + 6
-block("GIRL", "%s - from the FROM picture name %s" % (girl, NAME))
-block("WRITTEN SPEC - EACH WOMAN'S SPECS", written)
-block("SUMMARY TABLE - Accessories row, %s column" % girl, table_val)
-d.text((x, y), "PULLED FOR THIS FROM", fill=(0, 0, 0), font=f)
-y += 30
-for line in wrap(written, s):
-    d.text((x, y), line, fill=(0, 110, 0), font=s)
-    y += 22
+y = carry.print_carried(dd, x, y, CARRY, f, s, panel - 32)
+line("CROTCH", f)
+line("state: %s" % items["crotch"]["state"], s, (110, 60, 170) if cstate != "seen" else (0, 120, 0))
+if place:
+    line(items["crotch"]["why"], s, (70, 70, 70))
+    line("across: her hips' middle, %.1f" % place["x"], s, (70, 70, 70))
+    line("row: %.1f" % place["y"], s, (70, 70, 70))
+    line("inside her outline at that row: %s" % ("yes" if inside else "no - check"), s,
+         (0, 120, 0) if inside else (180, 0, 0))
+else:
+    line(items["crotch"]["why"], s, (180, 0, 0))
+y += 8
+line("READ FROM", f)
+line("2d: her hip row %s" % int(pose.get("hip_y") or 0), s, (70, 70, 70))
+line("2g: her two hip places, middle %.1f" % float(pose.get("_cx") or 0), s, (70, 70, 70))
+line("2b: her face width, for the second scale", s, (70, 70, 70))
+y += 8
+line("NOT READ WHEN", f)
+line("her hip row is not read, her legs give no gap, or she sits or lies", s, (70, 70, 70))
 
-carry.write("2h", ["C12: " + written, "table: " + table_val]
-            + carry.item_lines(carry.load().get("items"), ("accessory, light", "accessory, red", "accessory, dark clip")),
-            md.marks)
-p = os.path.join(OUT, "step02h_accessories.jpg")
-out.save(p, quality=93)
-print(p)
-print("written:", written)
-print("table:", table_val)
+out = out.crop((0, 0, out.width, max(head + im.height, y + 20)))
+out.save(os.path.join(OUT, "step02h_crotch.jpg"), quality=93)
+
+carry.write("2h", [
+    "crotch " + cstate + " - " + items["crotch"]["why"],
+    "crotch inside her outline " + ("yes" if inside else ("no" if place else "n/a")),
+], d.marks)
+fresh = json.load(open(REC, encoding="utf-8"))
+fresh["items"], fresh["pose"] = rec["items"], rec["pose"]
+json.dump(fresh, open(REC, "w", encoding="utf-8"), default=str)
+print(os.path.join(OUT, "step02h_crotch.jpg"))
+print("crotch", cstate, "inside", inside)

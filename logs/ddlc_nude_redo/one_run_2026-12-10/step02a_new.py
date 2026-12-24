@@ -78,9 +78,9 @@ rows = [
     ("finder", "%s - %s" % (face["mode"], "anime head + anime face" if face["mode"] == "drawing" else "photo finder")),
     ("1  near eye", "the eye towards us"),
     ("2  FAR eye", far + " - the side turned away"),
-    ("3  nose", "points %s, %.2g eye spacings" % (face["nose_side"], face["turn"])),
+    ("3  nose", "points %s, %.2h eye spacings" % (face["nose_side"], face["turn"])),
     ("4  mouth", notice["mouth"]["state"]),
-    ("5  eye line", "%.0f px, %.2g of the face height" % (face["fw"], face["fw"] / max(face["mouth"][1] - (face["eyes"][0][1] + face["eyes"][1][1]) / 2.0, 1.0))),
+    ("5  eye line", "%.0f px, %.2h of the face height" % (face["fw"], face["fw"] / max(face["mouth"][1] - (face["eyes"][0][1] + face["eyes"][1][1]) / 2.0, 1.0))),
     ("6  face box", "%s skin, %s hair" % (round(face["skin"] * 100), 100 - round(face["skin"] * 100))),
 ]
 for a, c in rows:
@@ -93,7 +93,7 @@ y += 24
 for name, text, good in (
         ("face", "found on the crop", True),
         ("hair over the face", notice["hair over face"]["state"] + " - " + notice["hair over face"]["why"], True),
-        ("turn", "%.2g, over the 0.10 line" % face["turn"], True),
+        ("turn", "%.2h, over the 0.10 line" % face["turn"], True),
         ("mouth", notice["mouth"]["state"], notice["mouth"]["state"] == "seen")):
     dd.text((x, y), "%s: %s" % (name, text), fill=(0, 120, 0) if good else (180, 0, 0), font=s)
     y += 20

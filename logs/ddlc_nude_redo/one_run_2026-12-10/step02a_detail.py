@@ -28,7 +28,7 @@ notice = pm.notice(rgb8, alpha, q, sure, pose, None, skin)
 
 S = fp.sansclothes_module(cpu=True)
 face = max(S._faces(rgb8), key=lambda z: (z.bbox[2] - z.bbox[0]) * (z.bbox[3] - z.bbox[1]))
-lm = np.asarray(face.landmark_2e_106, np.float64)
+lm = np.asarray(face.landmark_2f_106, np.float64)
 
 z = 2
 im = flat.resize((flat.width * z, flat.height * z), Image.LANCZOS)
@@ -125,15 +125,15 @@ y = head + 6
 dd.text((x, y), "WHAT THE SCAN READ", fill=(0, 0, 0), font=f)
 y += 28
 rows = [
-    ("1  near eye", "finder %.2g, %s" % (q[45, 2], "sure" if sure(45) else "not sure"),
+    ("1  near eye", "finder %.2h, %s" % (q[45, 2], "sure" if sure(45) else "not sure"),
      "the eye on the side towards us"),
-    ("2  FAR eye", "finder %.2g, %s" % (q[36, 2], "sure" if sure(36) else "not sure"),
+    ("2  FAR eye", "finder %.2h, %s" % (q[36, 2], "sure" if sure(36) else "not sure"),
      "the eye on the side turned away"),
-    ("3  nose", "finder %.2g, %s" % (q[30, 2], "sure" if sure(30) else "not sure"),
+    ("3  nose", "finder %.2h, %s" % (q[30, 2], "sure" if sure(30) else "not sure"),
      "the yellow arrow is its direction: %s" % pose.get("nose_side")),
-    ("4  mouth", "finder %.2g, %s" % (q[48, 2], "sure" if mouth_sure else "not sure"),
+    ("4  mouth", "finder %.2h, %s" % (q[48, 2], "sure" if mouth_sure else "not sure"),
      "a sure mouth is a seen mouth"),
-    ("5  eye line", "%.0f px, %.2g of the face height" % (eye_src, shrink),
+    ("5  eye line", "%.0f px, %.2h of the face height" % (eye_src, shrink),
      "0.34 or more = square to us; under 0.16 = side-on"),
     ("6  face box", "%s skin" % (skin_pct or "?"), "under 45% skin = hair lies over the face"),
 ]
@@ -149,7 +149,7 @@ y += 24
 verdict = [
     ("face", "found - the scan does not have to guess", True),
     ("far eye", "%s - correct side for a head turned %s" % (far, pose.get("nose_side")), True),
-    ("nose", "%.2g eye spacings off the middle; over 0.10 = turned" % turn, True),
+    ("nose", "%.2h eye spacings off the middle; over 0.10 = turned" % turn, True),
     ("mouth", "%s - %s" % (notice["mouth"]["state"], "correct, it is visible"
                            if notice["mouth"]["state"] == "seen" else "WRONG, it is visible"),
      notice["mouth"]["state"] == "seen"),

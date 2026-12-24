@@ -114,8 +114,8 @@ head = 96
 panel = 560
 out = Image.new("RGB", (im.width + panel, head + im.height + 2000), (255, 255, 255))
 dd = ImageDraw.Draw(out)
-dd.text((12, 10), "STEP 2d  -  the body below the shoulders (waist, legs, feet), carrying every 2b answer above. Hips and thighs are 2f.", fill=(0, 0, 0), font=b)
-dd.text((12, 38), "Waist and hip sit from %s. Her arms, both sides, are their own step, 2e."
+dd.text((12, 10), "STEP 2d  -  the body below the shoulders (waist, legs, feet), carrying every 2b answer above. Hips and thighs are 2g.", fill=(0, 0, 0), font=b)
+dd.text((12, 38), "Waist and hip sit from %s. Her arms, both sides, are their own step, 2f."
         % pose.get("waist_hip_from", "her whole height"), fill=(60, 60, 60), font=f)
 out.paste(im, (0, head))
 x = im.width + 16
@@ -150,7 +150,7 @@ for a_, c_ in (
         ("turn side", "the waist and hip agree" if waist and waist == hip else "waist and hip disagree - check"),
         ("far side", "turned away: its waist edge is the far side's, never a reading of the near one"),
         ("waist and hip", "from %s" % pose.get("waist_hip_from", "her whole height")),
-        ("arms", "all four joints each side, read in step 2e"),
+        ("arms", "all four joints each side, read in step 2f"),
         ("use", "the skeleton's waist, hip and leg lines, and the words")):
     dd.text((x, y), a_ + ": " + c_, fill=(0, 0, 0), font=s)
     y += 20

@@ -419,3 +419,66 @@ page builders `_html52.py` and `_html6.py`, all under the plan folder. The pictu
 
 **Question bookkeeping.** Q249 (how the winner is picked) was deleted by the user's override; Q314 (which route) was answered
 with "Route 1 is the clear winner"; questions are parked, so the reply carries counts only.
+
+## 21. Heels and toes get their own step at 2e; every later letter moves; the old foot rules move in unchanged (2026-12-24, user's order)
+
+**The order.** The user asked for exactly this: push 2e and every stage-2 step after it back one letter; create a new 2e for
+heels and toes; copy the shoulder/wrist/elbow/hands step and repurpose it; have its finder decide `seen`, `hidden`, `unseen`
+or `not seen` for the far heel and far toes; decide touching the ground or raised for all four of near heel, near toes, far
+heel and far toes; decide the way each pair faces, extrapolated and never forced to a fixed direction; overwrite into
+`upto50e`, today's log and the code files with no addendum, addon or swap; make every code file follow, stage 3 and stage 4
+included; keep the card and record update like every other step with nothing lost; and review, then test, for errors.
+
+**Her answers to the seven plan questions, which governed the build.** Facing is not hers to take from the toes — "the toes
+substep must not dictate the body by itself" — and the refinement that followed is the spine of it: "keep whatever rules were
+already in place before we carved out feet to 2e … you must keep them and not alter them. The purpose of carving out is to
+properly POSE the feet to match the FROM image. That is all." The arm step's rules come across whole for the four foot items —
+"whatever rules you have for shoulder, wrist, elbow, hands; use for near toes, near heel, far toes, far heel" — and heel and
+toes answer apart because "sometimes a toe can touch the ground while a heel is raise, like a fairy pose". The places are the
+finder's own: "Im asking you to set up posing. Use whatever is already established." The pass band keeps what it had, the
+three state words stay (a turned-away foot is `not seen`, a cut-off foot `not read`), and the `unseen` of the order is served
+by `not seen`.
+
+**The letters.** All 29 touched files were copied to `_backups/feet_2e_2026-12-24/` first. Programs renamed highest first:
+`step02k`→`step02l`, `step02j`→`step02k`, `step02i`→`step02j`, `step02h`→`step02i`, `step02g`→`step02h`, `step02f`→`step02g`,
+`step02e`→`step02f`; the new `step02e.py` was written from the arm step. One sentinel pass moved every stage-2 letter token
+one place in every program, in `steps.md`, in both checkers, the chart, the titles page and both books, and in `nodes.py`'s
+own `OWNS` table and prose — the arms are owner 2f, the feet 2e. `steps.md`, the playbook's upto50e draft and the rulebook's
+stage list were rewritten in their own words to the new order.
+
+**The build.** `notice()` now answers `near toes`, `near heel`, `far toes` and `far heel` with a state and a reason: the far
+pair `not seen` when the turn hides it, the finder's own points where the finder is sure, the foot shape's own columns where
+it is not, `not read` where the picture cuts her at the foot. It measures ground or raised for each of the four from each
+part's own lowest row against the floor row (`row 1055 against the floor row 1055: on the ground`; `row 1002 … raised`), and
+each foot's pointing from heel to toes as degrees, never snapped. The far foot parts join the far arm's drop path with their
+own compensation sentences. `words()` says every one of them and falls back to `not read` where nothing was taken. `step02e.py`
+carries what 2d handed on, draws the six places ringed and numbered 1-4, cuts a window at each, prints the carried block and
+its own answers, and writes its block with `carry.write("2e", …)`.
+
+**The foot slots.** The code's face layout already holds points 15-17 as head corners, so the foot block starts at 18: near
+toes 18, near heel 19, far toes 20 and 21, far heel 22, the finder's own numbering otherwise unchanged.
+
+**Faults of mine on the way, all caught and fixed.** `accessory_find()` had a bad format code (`%.2h`) that only tripped when
+its branch ran, and it stopped the whole scan; the ground rows were read inside the foot band and not offset to the picture,
+which put the heels at row 0; the words first assumed a raised foot whenever the ground answer was not seen, and had no
+sentence at all for a not-read one, so ten answers failed at first and four still failed after that; the check's own
+neighbours were made to find the new words. ComfyUI was also down when the keep check reached 4b, which read as a failure of
+the step rather than the server; it was started again and one try — **try 84** — painted cleanly.
+
+**The foot answers do not fake anything.** On her turned-away picture the far pair is `not seen` and the near pair seen, the
+near toes on the ground and the near heel raised, the near foot 49 degrees and the far foot 137 degrees. The picture keeps
+both feet with their toes (`keep_try84_feet_2e.png`).
+
+**What was not changed.** The shoe-edge facing rule, the planted and crossed read, the ankle points, the drawn foot stubs and
+the feet clause all keep their rules exactly; they are only owned by 2e now. The pass band stays the lowest 26% of her inside
+her outline, and the feet pass is untouched. The output scan (the reading of the finished picture) cannot name foot parts yet,
+so the foot words are held out of its must-show and must-hide lists and are read by eye for now — recorded here so it is not
+mistaken for a silent gap.
+
+**Tests.** Every touched program compiles. The line runs 2a to 2l and the stage 3 and 4 steps under the new letters without
+error, 2e writing `step02e_heels_toes.jpg` and its own block. Words check PASS at 56 answers and 121 places. Keep check 14 of
+14 pairs PASS. Try 84: faults 1 (the eyebrow check, a standing gap of its own), must-show missing 0, hidden yet painted 9,
+clothes 0 px, perfect False.
+
+**Saves.** Nothing of `upto50e`'s settings was touched; only letters, the new step and its processing. The changes are saved
+on `ddlc_nude_workflow_draft_upto50e` with the batch above.

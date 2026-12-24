@@ -36,7 +36,7 @@ rec = json.load(open(os.path.join(OUT, "scan_record.json"), encoding="utf-8"))
 places = rec.get("accessories") or []
 BONES = len([m for m in CMARKS if m.get("stage") == "3b"])   # 3b's own bones, carried as marks
 NOSHOW = pm.noshows(rec["items"])        # every part tagged as not showing, acknowledged here (B20)
-DROPPED = pm.drops(rec["items"])         # the joints 2b and 2e took off the map, each with its place
+DROPPED = pm.drops(rec["items"])         # the joints 2b and 2f took off the map, each with its place
 WHERE = {"left": "her picture-left temple", "right": "her picture-right temple",
          "top": "the top of her head", "throat": "her throat", "back": "the base of her ponytail"}
 
@@ -73,9 +73,9 @@ s = ImageFont.truetype("arial.ttf", 21)
 b = ImageFont.truetype("arial.ttf", 23)
 
 d.text((12, 10), "STEP 3d  -  her specs", fill=(0, 0, 0), font=b)
-d.text((12, 44), "Named from C12. The accessory is placed by 2h, and only where 2h says it is seen.",
+d.text((12, 44), "Named from C12. The accessory is placed by 2i, and only where 2i says it is seen.",
        fill=(60, 60, 60), font=f)
-d.text((12, 72), "Read from the record and the 2h places. No measurement here.", fill=(60, 60, 60), font=f)
+d.text((12, 72), "Read from the record and the 2i places. No measurement here.", fill=(60, 60, 60), font=f)
 out.paste(im, (0, head))
 carry.draw_marks(ImageDraw.Draw(out), CMARKS, z, 0, head)   # every mark before this step
 
@@ -96,7 +96,7 @@ for txt in sentences:
     y = yy + 38
 
 y += 10
-d.text((x, y), "2h answered, per clip", fill=(0, 0, 0), font=f)
+d.text((x, y), "2i answered, per clip", fill=(0, 0, 0), font=f)
 y += 30
 for p in places:
     colour = (0, 120, 0) if p["state"] == "seen" else (180, 0, 0)
@@ -131,7 +131,7 @@ out = out.crop((0, 0, out.width, max(head + im.height, y + 24)))
 p = os.path.join(OUT, "step03d_specs.jpg")
 out.save(p, quality=92)
 open(os.path.join(OUT, "step03d_specs.txt"), "w", encoding="utf-8").write("\n".join(sentences))
-carry.write("3d", ["%d spec lines read from C12, %d clip places taken from 2h" % (len(sentences), len(places))]
+carry.write("3d", ["%d spec lines read from C12, %d clip places taken from 2i" % (len(sentences), len(places))]
             + ["acknowledged, no spec forced: " + ln for ln in NOSHOW]
             + ["acknowledged, dropped and compensated: %s - %s" % (p, pl) for p, pl in DROPPED]
             + ["skeleton acknowledged from 3b: %d bones drawn in 3b's own places, unchanged, no rescan" % BONES], [])

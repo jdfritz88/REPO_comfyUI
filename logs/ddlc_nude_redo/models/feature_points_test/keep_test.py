@@ -407,9 +407,12 @@ def checks(S, to, label, name):
     positive = {"crop": ("in frame", "cropped"), "lying": ("standing", "lying"), "sitting": ("standing", "sitting"),
                 "chin down / up": ("chin level", "chin moved")}          # not-seen is a state of its own here
     show, hide, unread = [], [], []
+    FEET_UNSCANNED = ("toes", "heel", "foot pointing")     # the output scan cannot name these yet: by eye for now
     for k, v in froms.items():
         if k.startswith("drop, "):
             continue                                     # a drop is a map fact, not a part the picture can paint
+        if any(w in k for w in FEET_UNSCANNED):
+            continue
         state = v.get("state")
         if state == "not read":
             unread.append(k)
