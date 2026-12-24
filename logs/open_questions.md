@@ -50,9 +50,16 @@ Options:
 3. Numbers fixed in the code, tuned on yuri, not per character.
 
 **Q311. Is hair direction an answer or card-only?** - Status: OPEN
-What it is about: her hair is thrown outward in masses; direction (out, down, curling, the tips' way) can be measured (structure tensor — not explained yet) and can either be an answer with states or only drawn on the card.
-What is known: the words cannot hold a spread today; direction in words would be the only way the first pass could follow it.
-Why it matters: it decides whether the paint gets direction before the mask work is finished. Since the research of 2026-12-22 the weight of it depends on Q314: if a reference picture or a lineart carries the shape, per-mass words only support it, and if words stay the only carrier these answers are the only direction the paint gets.
+What it is about: her hair does not hang as one sheet. It is thrown outward in separate masses (clumps), and each mass lies its
+own way. The hair step 2j (step 2, part j, the step that finds her hair by measuring, with no learning program) already
+measures each mass's way with the structure tensor (a tool that says which way lines run at a dot), and measures how steeply it
+lies and how far its tips reach from her middle. Today that is spoken as one general sentence in the words and nothing more.
+What is known: since route 1 was chosen, her own picture is the shape's carrier and the words only ride beside it. The 52-run
+(2026-12-23) showed the two roads plainly: a start from her picture keeps her hair, and a start from nothing keeps her bare, and
+the words alone were never the thing that carried her hair's shape. The words carry three hair sentences; a per-mass answer
+would add one line per mass to the record and one sentence per mass to the words.
+Why it matters: it decides whether the painter is told the separate clumps (which it keeps joining into a sheet) or only one
+general direction - and whether every later card and record carries a line per clump.
 Options:
 1. Direction is a measured answer, per mass, carried and said in the words.
 2. Direction is card-only, read by the eye.
