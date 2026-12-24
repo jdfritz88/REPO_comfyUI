@@ -136,7 +136,7 @@ Options:
 3. Two toe dots per foot but no heel dot in the map; the heel only as a direction source.
 4. Anything you say instead.
 
-**Q320. Is the feet pass band rebuilt onto the ankles inside this job?** - Status: OPEN
+**Q320. Is the feet pass band rebuilt onto the ankles inside this job?** - Status: ANSWERED 2026-12-24 by the user, with their words: "keep what ever rules are already established" - so the pass band stays the lowest 26% of her inside her outline, the sock band function is not rewritten, and the pass itself is untouched.
 What it is about: the extra painting round over her feet uses a band that is a share of her height today (the lowest 26%). The new ankle and foot answers could place it.
 What is known: the band already works, but it is not her feet when she sits, is cut off, or her feet are not at the bottom edge.
 Why it matters: it decides whether the pass paints her feet or wherever the bottom quarter falls.
